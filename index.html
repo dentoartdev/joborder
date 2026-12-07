@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dento Art · Job Order</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Job Order">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<script src="data.js"></script>
+<script>try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+<style>
+:root{--bg:#0a0a0a;--card:#141414;--card2:#1b1b1b;--line:#262626;--gold:#dcbc6a;--gold2:#c9a227;--txt:#f4f1ea;--mut:#9a948a;--green:#3ecf8e;--red:#ef5350;--soft:rgba(255,255,255,.03);--glow:rgba(220,188,106,.07);--onGold:#111;--tooth:#1f1f1f}
+[data-theme=light]{--bg:#f6f5f2;--card:#fff;--card2:#f0eee9;--line:#e6e2d8;--gold:#a8811f;--gold2:#c9a227;--txt:#141414;--mut:#7c776d;--green:#15995c;--red:#d32f2f;--soft:#fbf9f4;--glow:rgba(201,162,39,.10);--onGold:#fff;--tooth:#f3f1ec}
+[data-theme=light] header img{filter:brightness(.42) saturate(1.5)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,Segoe UI,Roboto,Arial,sans-serif}
+body{min-height:100vh;padding:env(safe-area-inset-top) 0 calc(env(safe-area-inset-bottom) + 90px)}
+.wrap{max-width:720px;margin:0 auto;padding:18px 16px 30px}
+header{display:flex;align-items:center;justify-content:space-between;margin:6px 0 18px}
+header img{height:32px}
+.th{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--txt);font-size:15px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.hero{background:linear-gradient(135deg,var(--card),var(--bg));border:1px solid var(--line);border-radius:22px;padding:18px;position:relative;overflow:hidden;margin-bottom:14px}
+.hero:after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:var(--glow)}
+.hl{font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--mut);font-weight:700}
+.hero h1{font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:6px}
+.hero .no{color:var(--gold)}
+.hero p{font-size:13px;color:var(--mut);margin-top:4px}
+.steps{display:flex;gap:6px;margin-top:14px}
+.steps i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:.3s}
+.steps i.on{background:linear-gradient(90deg,#a07a28,#f2dc9b)}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px;animation:in .35s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.sh{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.sh .n{width:24px;height:24px;border-radius:50%;background:var(--soft);border:1px solid var(--line);color:var(--gold);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.sh h2{font-size:15px;font-weight:700}
+.sh .opt{margin-left:auto;font-size:11px;color:var(--mut)}
+label.f{display:block;font-size:11.5px;color:var(--mut);font-weight:600;margin:0 0 6px 2px}
+.in{width:100%;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:12px 14px;color:var(--txt);font-size:15px;outline:none;font-family:inherit}
+.in:focus{border-color:var(--gold2)}
+textarea.in{min-height:96px;resize:vertical;line-height:1.45}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mb{margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{background:var(--card2);border:1px solid var(--line);color:var(--mut);border-radius:999px;padding:8px 13px;font-size:13px;font-weight:600;cursor:pointer;user-select:none;transition:.15s}
+.chip.on{background:var(--gold);color:var(--onGold);border-color:var(--gold)}
+.seg{display:flex;background:var(--card2);border:1px solid var(--line);border-radius:13px;padding:3px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font-size:13px;font-weight:700;padding:9px;border-radius:10px;cursor:pointer;font-family:inherit}
+.seg button.on{background:var(--card);color:var(--txt);box-shadow:0 1px 3px rgba(0,0,0,.25)}
+/* doctor picker */
+.dlist{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
+.doc{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:13px;border:1px solid transparent;cursor:pointer}
+.doc:hover{background:var(--soft)}
+.doc.on{border-color:var(--gold2);background:rgba(220,188,106,.07)}
+.av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#2a2418,#14110b);color:var(--gold);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);flex:none}
+[data-theme=light] .av{background:linear-gradient(135deg,#f6edd2,#efe3c0)}
+.doc b{font-size:14px;display:block}
+.doc span{font-size:12px;color:var(--mut)}
+.doc .ck{margin-left:auto;color:var(--gold);font-weight:900;opacity:0}
+.doc.on .ck{opacity:1}
+.welcome{display:flex;align-items:center;gap:13px;padding-bottom:14px;margin-bottom:14px;border-bottom:1px solid var(--line);position:relative;z-index:1}
+.welcome[hidden]{display:none}
+.chip.add{border-style:dashed;color:var(--gold)}
+.chip.add.on{background:var(--card2);color:var(--gold);border-color:var(--gold2)}
+.av.big{width:50px;height:50px;font-size:17px}
+.wn{font-size:18px;font-weight:800;margin-top:3px}
+.wc{font-size:12.5px;color:var(--mut);margin-top:1px}
+.bad{max-width:340px;margin:30vh auto 0;text-align:center;color:var(--mut);font-size:14px;line-height:1.5}
+.bad b{display:block;color:var(--txt);font-size:18px;margin-bottom:6px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:4px;margin-bottom:12px}
+.tabs[hidden]{display:none}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font-size:14px;font-weight:700;padding:11px;border-radius:12px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:linear-gradient(135deg,#f2dc9b,#c9a227);color:#1a1405}
+.stats{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;position:relative;z-index:1}
+.stat{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:11.5px;color:var(--mut);font-weight:600}
+.stat b{display:block;font-size:17px;color:var(--txt)}
+.clist{display:flex;flex-direction:column;gap:9px}
+.case{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:13px 14px;display:flex;gap:12px;align-items:center;cursor:pointer;animation:in .35s ease both}
+.case .thumb{width:52px;height:52px;border-radius:12px;flex:none;border:1px solid var(--line)}
+.case .mid2{flex:1;min-width:0}
+.case .pn{font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.case .ds{font-size:12.5px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.case .cno{font-size:11px;color:var(--gold);font-weight:800;letter-spacing:.5px}
+.st{font-size:10.5px;font-weight:800;border-radius:999px;padding:4px 9px;white-space:nowrap;flex:none}
+.st.Received{background:rgba(154,148,138,.15);color:var(--mut)}
+.st.Design,.st.Production{background:rgba(240,162,74,.14);color:#f0a24a}
+.st.Ready{background:rgba(220,188,106,.16);color:var(--gold)}
+.st.Delivered{background:rgba(62,207,142,.12);color:var(--green)}
+.sheet{position:fixed;inset:0;z-index:20;pointer-events:none}
+.sheet .sback{position:absolute;inset:0;background:rgba(0,0,0,.55);opacity:0;transition:.25s}
+.sheet .spanel{position:absolute;left:0;right:0;bottom:0;max-height:90vh;overflow:auto;background:var(--bg);border-top:1px solid var(--line);border-radius:24px 24px 0 0;padding:10px 16px calc(env(safe-area-inset-bottom) + 24px);transform:translateY(100%);transition:.3s cubic-bezier(.2,.8,.2,1);max-width:720px;margin:0 auto}
+.sheet.on{pointer-events:auto}.sheet.on .sback{opacity:1}.sheet.on .spanel{transform:none}
+.grab{width:40px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+.dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:14px}
+.dh h3{font-size:21px;font-weight:800}
+.dh .cno{color:var(--gold);font-weight:800;font-size:12px;letter-spacing:.5px}
+.track{display:flex;gap:4px;margin:4px 0 6px}
+.track i{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.track i.on{background:linear-gradient(90deg,#a07a28,#f2dc9b)}
+.tlbl{display:flex;justify-content:space-between;font-size:10px;color:var(--mut);font-weight:700;margin-bottom:14px}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kv div{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+.kv span{display:block;font-size:11px;color:var(--mut);font-weight:600}
+.kv b{display:block;font-size:14px;margin-top:2px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:12px;font-size:14px;line-height:1.5;margin-bottom:12px}
+.note span{display:block;font-size:11px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.minichart{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 4px;margin-bottom:12px}
+.minichart .t{cursor:default}
+.tbd{display:inline-block;background:var(--red);color:#fff;font-size:10.5px;border-radius:999px;padding:0 6px;margin-left:4px;font-weight:800}
+.lbl{font-size:11px;color:var(--mut);font-weight:700;letter-spacing:.4px;margin:14px 0 8px;text-transform:uppercase}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.pgrid .ph{aspect-ratio:1}
+.ph span{position:absolute;left:6px;bottom:6px;font-size:10px;font-weight:700;background:rgba(0,0,0,.55);color:#fff;border-radius:6px;padding:2px 6px}
+.ph a{display:block;width:100%;height:100%}
+.note.redo-n{border-color:rgba(240,162,74,.35)}
+.timeline{display:flex;flex-direction:column;border-left:2px solid var(--line);margin-left:6px;padding-left:14px}
+.ev{position:relative;padding:0 0 12px;font-size:13px}
+.ev:before{content:"";position:absolute;left:-20px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--card2);border:2px solid var(--gold2)}
+.ev b{font-weight:650}.ev span{display:block;font-size:11.5px;color:var(--mut);margin-top:1px}
+.btn{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:13px;padding:12px 14px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;width:100%}
+.btn.gold{background:linear-gradient(135deg,#f2dc9b,#c9a227);color:#1a1405;border-color:transparent}
+.btn.green{background:rgba(62,207,142,.14);color:var(--green);border-color:transparent}
+.btns2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.apc{background:var(--card);border:1px solid rgba(220,188,106,.45);border-radius:18px;padding:14px;margin-bottom:10px;animation:in .35s ease both}
+.apc .apt{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.apc .k{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:var(--gold);font-weight:800}
+.apc h4{font-size:16px;margin-top:3px}
+.apc p{font-size:13px;color:var(--mut);margin-top:2px}
+.apc .msg{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-top:10px;line-height:1.45}
+.aph{font-size:13px;font-weight:800;color:var(--gold);margin:4px 2px 10px;display:flex;align-items:center;gap:8px}
+.st.s-received,.st.s-design,.st.s-changes,.st.s-approved{background:rgba(154,148,138,.15);color:var(--mut)}
+.st.s-awaiting,.st.s-final_qc{background:rgba(220,188,106,.16);color:var(--gold)}
+.st.s-production{background:rgba(240,162,74,.14);color:#f0a24a}
+.st.s-ready_ship{background:rgba(220,188,106,.16);color:var(--gold)}
+.st.s-shipped{background:rgba(62,207,142,.12);color:var(--green)}
+.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:var(--txt);color:var(--bg);font-size:13.5px;font-weight:700;border-radius:999px;padding:11px 18px;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.stepl{display:flex;justify-content:space-between;font-size:9.5px;color:var(--mut);font-weight:700;gap:4px;margin-top:5px}
+.stepl span{flex:1;text-align:center}
+.stepl span.on{color:var(--txt)}
+#spanel .steps{margin-top:6px}
+/* tooth chart */
+.chart{display:flex;flex-direction:column;gap:6px;align-items:center;padding:6px 0 2px}
+.jaw{display:flex;gap:3px;justify-content:center}
+.jaw .mid{width:10px}
+.t{width:calc((100vw - 120px)/16);max-width:34px;min-width:17px;aspect-ratio:.72;border-radius:9px 9px 11px 11px;background:var(--tooth);border:1px solid var(--line);color:var(--mut);font-size:10px;font-weight:700;display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;cursor:pointer;transition:.15s;user-select:none}
+.jaw.lo .t{border-radius:11px 11px 9px 9px;align-items:flex-start;padding:4px 0 0}
+.t.on{background:linear-gradient(180deg,#f2dc9b,#c9a227);color:#1a1405;border-color:var(--gold2);transform:translateY(-1px)}
+.jlbl{font-size:10px;color:var(--mut);letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+.sel{margin-top:12px;font-size:13px;color:var(--mut);min-height:18px}
+.sel b{color:var(--gold)}
+.tlink{font-size:12px;color:var(--gold);background:none;border:0;cursor:pointer;font-weight:700;font-family:inherit}
+/* treatment chips + svg teeth */
+.chip.tx{display:inline-flex;align-items:center;gap:7px}
+.chip.tx i{width:9px;height:9px;border-radius:50%;flex:none}
+.chip.tx.on{background:var(--card);color:var(--txt);border-color:var(--gold2);box-shadow:0 0 0 1px var(--gold2) inset}
+.chip.er.on{background:var(--card);color:var(--red);border-color:var(--red)}
+.tchart{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px 6px 12px;margin-top:14px}
+.arch{display:flex;justify-content:center;align-items:flex-end}
+.arch.lo{align-items:flex-start}
+.half{display:flex;gap:1px}
+.vsep{width:1px;align-self:stretch;background:var(--line);margin:0 5px}
+.hsep{height:1px;background:var(--line);margin:12px 8%}
+.tb{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:1px;cursor:pointer;width:calc((min(100vw,720px) - 96px)/16);max-width:30px;font-family:inherit}
+.arch.lo .tb{flex-direction:column-reverse}
+.tb svg{width:100%;height:auto;display:block;transition:transform .15s}
+.tb:active svg{transform:scale(.9)}
+.tb span{font-size:9px;font-weight:700;color:var(--mut)}
+.tb.on span{color:var(--txt)}
+.txsum{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.txrow{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--card2);border:1px solid var(--line);border-radius:12px;font-size:13.5px}
+.txrow i{width:10px;height:10px;border-radius:50%;flex:none}
+.txrow b{flex:1;font-weight:600}
+.txrow span{color:var(--mut);font-size:12.5px}
+.hint{font-size:12.5px;color:var(--mut);margin:-6px 0 12px 2px}
+.req{color:var(--gold)}
+.ack{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13.5px;cursor:pointer;user-select:none}
+.ack input{display:none}
+.ack .bx{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--line);background:var(--card2);display:flex;align-items:center;justify-content:center;font-size:13px;color:transparent;flex:none}
+.ack input:checked+.bx{background:var(--gold);border-color:var(--gold);color:var(--onGold)}
+.sum .miss{color:var(--gold)}
+/* shade */
+.shades{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.sw{border-radius:10px;border:1px solid var(--line);padding:6px 0 5px;text-align:center;font-size:11px;font-weight:800;cursor:pointer;color:#3b3020;position:relative}
+.sw.on{outline:2px solid var(--gold);outline-offset:2px}
+/* photos */
+.drop{border:1.5px dashed var(--line);border-radius:16px;padding:20px;text-align:center;cursor:pointer;transition:.2s;background:var(--soft)}
+.drop:hover{border-color:var(--gold2)}
+.drop .ic{font-size:26px}
+.drop b{display:block;font-size:14px;margin-top:6px}
+.drop span{font-size:12px;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.ph{position:relative;aspect-ratio:1;border-radius:13px;overflow:hidden;border:1px solid var(--line);background:var(--card2)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .x{position:absolute;top:5px;right:5px;width:24px;height:24px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;border:0;font-size:13px;cursor:pointer}
+.ph select{position:absolute;left:5px;right:5px;bottom:5px;background:rgba(0,0,0,.65);color:#fff;border:0;border-radius:8px;font-size:11px;padding:4px;font-family:inherit}
+.ph .bar{position:absolute;left:0;bottom:0;height:3px;background:var(--gold);width:0;transition:width .3s}
+/* bottom bar */
+.bb{position:fixed;left:0;right:0;bottom:0;padding:12px 16px calc(env(safe-area-inset-bottom) + 12px);background:linear-gradient(0deg,var(--bg) 70%,transparent);z-index:5}
+.bb .in2{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.sum{flex:1;font-size:12px;color:var(--mut);line-height:1.35;min-width:0}
+.sum b{color:var(--txt);display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go{background:linear-gradient(135deg,#f2dc9b,#c9a227);color:#1a1405;border:0;border-radius:15px;padding:14px 22px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 20px rgba(201,162,39,.25)}
+.go:disabled{opacity:.4;box-shadow:none}
+/* done */
+.done{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;z-index:9;padding:24px;text-align:center}
+.done.on{display:flex;animation:in .4s ease both}
+.done .ring{width:84px;height:84px;border-radius:50%;background:linear-gradient(135deg,#f2dc9b,#c9a227);display:flex;align-items:center;justify-content:center;font-size:40px;color:#1a1405}
+.done h2{font-size:22px}
+.done .cn{font-size:30px;font-weight:900;color:var(--gold);letter-spacing:1px}
+.done p{color:var(--mut);font-size:14px;max-width:320px}
+.done .row{display:flex;gap:10px;margin-top:10px}
+.ghost{background:var(--card);border:1px solid var(--line);color:var(--txt);border-radius:14px;padding:12px 18px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo.png" alt="Dento Art">
+    <button class="th" id="th" title="Theme">◐</button>
+  </header>
+
+  <div class="hero">
+    <div class="welcome" id="welcome" hidden>
+      <div class="av big" id="wav"></div>
+      <div><div class="hl">Welcome back</div><div class="wn" id="wname"></div><div class="wc" id="wclinic"></div></div>
+    </div>
+    <div id="heroNew">
+    <div class="hl">New job order</div>
+    <h1>Case <span class="no" id="caseNo">DA-0148</span></h1>
+    <p id="today"></p>
+    <div class="steps"><i id="s1"></i><i id="s2"></i><i id="s3"></i><i id="s4"></i><i id="s5"></i></div>
+    </div>
+    <div id="heroCases" hidden><div class="hl">Clinic cases</div><h1 id="cTotal">—</h1><div class="stats" id="cStats"></div></div>
+  </div>
+
+  <div class="tabs" id="tabs" hidden><button data-v="new" class="on">＋ New order</button><button data-v="cases">Our cases <span class="tbd" id="apBd" hidden></span></button></div>
+
+  <div id="newView">
+  <!-- Clinic (lab view only) -->
+  <div class="sec" id="secDoc">
+    <div class="sh"><div class="n">1</div><h2>Clinic</h2></div>
+    <input class="in" id="dq" placeholder="Search clinic…" autocomplete="off">
+    <div class="dlist" id="dlist"></div>
+  </div>
+
+  <!-- Doctor -->
+  <div class="sec" id="secDr">
+    <div class="sh"><div class="n">2</div><h2>Doctor</h2><span class="opt" id="drHint"></span></div>
+    <div class="chips" id="drs"></div>
+    <div id="newDr" hidden style="margin-top:10px"><input class="in" id="drName" placeholder="Doctor's name, e.g. Dr. Lina Haddad" autocomplete="off"><div class="sel" style="margin-top:6px">Saved automatically for next time ✓</div></div>
+  </div>
+
+  <!-- 2 Patient -->
+  <div class="sec">
+    <div class="sh"><div class="n">2</div><h2>Patient</h2></div>
+    <div class="mb"><label class="f">Patient name</label><input class="in" id="pname" placeholder="e.g. Sara Ahmed"></div>
+    <div class="g2">
+      <div><label class="f">Age</label><input class="in" id="page" inputmode="numeric" placeholder="—"></div>
+      <div><label class="f">Gender <span class="req">*</span></label><div class="seg" id="gender"><button data-v="F">Female</button><button data-v="M">Male</button></div></div>
+    </div>
+  </div>
+
+  <!-- Case type -->
+  <div class="sec">
+    <div class="sh"><div class="n">·</div><h2>Case type</h2></div>
+    <div class="seg" id="ctype"><button data-v="New" class="on">New case</button><button data-v="Redo">Redo / Remake</button></div>
+    <div id="redoBox" hidden style="margin-top:12px"><label class="f">Redo reason</label><textarea class="in" id="redo" placeholder="What needs to be redone and why…"></textarea></div>
+  </div>
+
+  <!-- Teeth & treatment -->
+  <div class="sec">
+    <div class="sh"><div class="n">·</div><h2>Teeth &amp; treatment</h2><button class="tlink opt" id="clr">Clear all</button></div>
+    <div class="hint">Pick a treatment, then tap the teeth it applies to.</div>
+    <div class="chips" id="tx"></div>
+    <div class="tchart">
+      <div class="jlbl" style="text-align:center;margin-bottom:8px">Upper</div>
+      <div class="arch" id="up"></div>
+      <div class="hsep"></div>
+      <div class="arch lo" id="lo"></div>
+      <div class="jlbl" style="text-align:center;margin-top:8px">Lower</div>
+    </div>
+    <div class="txsum" id="txsum"></div>
+    <div class="sel" id="sel"></div>
+  </div>
+
+  <!-- 4 Shade -->
+  <div class="sec">
+    <div class="sh"><div class="n">·</div><h2>Shade</h2></div>
+    <label class="f">Shade <span class="req">*</span></label>
+    <input class="in" id="shade" placeholder="e.g. BL2, A1 incisal / A2 body…" autocomplete="off">
+    <div style="margin-top:12px">
+      <div><label class="f">Impression</label><div class="seg" id="imp"><button data-v="Scan" class="on">Scan</button><button data-v="Physical">Physical</button></div></div>
+    </div>
+  </div>
+
+  <!-- Design -->
+  <div class="sec">
+    <div class="sh"><div class="n">·</div><h2>Design</h2></div>
+    <label class="f">Mock-up</label>
+    <div class="seg mb" id="mock"><button data-v="Required" class="on">Mock-up required</button><button data-v="Without">Proceed without</button></div>
+    <label class="f">Design references <span class="req">*</span></label>
+    <div class="drop" id="rdrop">
+      <div class="ic">✨</div>
+      <b>Add reference images</b>
+      <span>Smiles or shapes you like for this case</span>
+    </div>
+    <input type="file" id="rfile" accept="image/*" multiple hidden>
+    <div class="grid" id="rgrid"></div>
+    <label class="ack"><input type="checkbox" id="rack"><span class="bx">✓</span>Continue without design references</label>
+  </div>
+
+  <!-- 5 Photos -->
+  <div class="sec">
+    <div class="sh"><div class="n">5</div><h2>Photos</h2><span class="opt">Saved to the lab Drive</span></div>
+    <div class="drop" id="drop">
+      <div class="ic">📷</div>
+      <b>Add photos</b>
+      <span>Smile · Retracted · Shade tab · X-ray</span>
+    </div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <!-- 6 Delivery + notes -->
+  <div class="sec">
+    <div class="sh"><div class="n">6</div><h2>Priority &amp; notes</h2></div>
+    <div class="mb">
+      <div><label class="f">Priority</label><div class="seg" id="prio"><button data-v="Normal" class="on">Normal</button><button data-v="Urgent">Urgent</button></div></div>
+    </div>
+    <label class="f">Notes for the lab</label>
+    <textarea class="in" id="notes" placeholder="Shape, translucency, contacts, anything we should know…"></textarea>
+  </div>
+  </div><!-- /newView -->
+
+  <div id="casesView" hidden>
+    <div id="approvals"></div>
+    <input class="in" id="cq" placeholder="Search patient, doctor or case number…" autocomplete="off">
+    <div class="chips" id="cf" style="margin:10px 0 12px"></div>
+    <div class="clist" id="clist"></div>
+  </div>
+</div>
+
+<div class="sheet" id="sheet"><div class="sback" onclick="closeCase()"></div><div class="spanel" id="spanel"></div></div>
+
+<div class="bb"><div class="in2">
+  <div class="sum" id="sum"><b>Choose a doctor</b>Then the patient and teeth</div>
+  <button class="go" id="go" disabled>Send order</button>
+</div></div>
+
+<div class="done" id="done">
+  <div class="ring">✓</div>
+  <h2>Order received</h2>
+  <div class="cn" id="dcn">DA-0148</div>
+  <p id="dmsg">Photos are saved in the case folder on the lab Drive.</p>
+  <div class="row"><button class="ghost" onclick="location.reload()">New order</button></div>
+</div>
+
+<script src="jo.js"></script>
+</body>
+</html>

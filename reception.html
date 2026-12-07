@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dento Art · Reception</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Reception">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="common.css">
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="print.js"></script>
+<style>
+.tr{grid-template-columns:96px 1.2fr 1fr 1.4fr 140px 104px}
+.kgrid{display:grid;grid-template-columns:repeat(10,1fr);gap:10px;margin-bottom:16px}
+.kgrid .kpi.w{grid-column:span 5}.kgrid .kpi.n{grid-column:span 2}
+.kgrid .kpi.w .v{font-size:32px}
+.sechead{display:flex;align-items:center;gap:10px;margin:4px 0 10px}
+.sechead h3{font-size:16px;font-weight:800}
+.sechead .n{font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--card2);border:1px solid var(--line);color:var(--mut)}
+.sechead .clr{margin-left:auto;font-size:12.5px;color:var(--gold);background:none;border:0;cursor:pointer;font-weight:700}
+.heroRow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;position:relative;z-index:1}
+.heroRow .btn{flex:none}
+/* staff report */
+.rep .row{cursor:pointer;flex-wrap:wrap}
+.rep .row .num{display:flex;gap:14px;font-size:12.5px;color:var(--mut);flex:none}
+.rep .row .num b{display:inline;color:var(--txt);font-size:13.5px}
+.rep .sess{width:100%;display:none;margin-top:8px;border-top:1px solid var(--line);padding-top:8px}
+.rep .row.open .sess{display:block}
+.rep .sess div{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;padding:5px 0;color:var(--mut)}
+.rep .sess div b{color:var(--txt);font-weight:600}
+.autot{font-size:9.5px;font-weight:800;color:var(--orange);background:rgba(240,162,74,.13);border-radius:6px;padding:1px 6px;margin-left:6px}
+.mrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
+.mrow b{flex:1;font-size:14px;font-weight:600}
+.mrow .btn{padding:6px 10px;font-size:12px}
+.retired b{color:var(--mut);text-decoration:line-through}
+/* archive */
+.arow{display:grid;grid-template-columns:1.4fr 1fr 90px 110px;gap:12px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13.5px;cursor:pointer}
+.arow:hover{background:var(--hover)}
+.arow:last-child{border-bottom:0}
+@media(max-width:860px){
+  .kgrid{display:flex;overflow-x:auto;scrollbar-width:none;margin:0 -16px 14px;padding:0 16px;gap:8px}
+  .kgrid::-webkit-scrollbar{display:none}
+  .kgrid .kpi{flex:none;min-width:132px}
+  .heroRow{flex-direction:column;align-items:stretch}
+  .arow{grid-template-columns:1fr auto;gap:4px 10px}
+  .arow .hide-m{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <img class="logo" src="logo.png" alt="Dento Art">
+    <div class="role">Reception Workspace</div>
+    <button class="nav on" data-s="ops"><span class="ic">◎</span>Operations <span class="ct hot" id="ctOps">0</span></button>
+    <button class="nav" data-s="staff"><span class="ic">◷</span>Staff report</button>
+    <button class="nav" data-s="arch"><span class="ic">▤</span>Archive</button>
+    <div class="sp"></div>
+    <a class="btn gold big" href="index.html" style="text-decoration:none;text-align:center">＋ New job order</a>
+    <div class="me"><div class="av">RC</div><div><b>Reception</b><span>Dento Art Lab</span></div><button class="th" style="margin-left:auto" title="Theme">◐</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="mhead"><img class="logo" src="logo.png" alt="Dento Art"><div style="display:flex;align-items:center;gap:10px"><span class="rl">Reception</span><button class="th" title="Theme">◐</button></div></div>
+
+    <!-- OPERATIONS -->
+    <section id="sec-ops">
+      <div class="hero"><div class="heroRow"><div><div class="hl">Reception workspace</div><h2 id="greet"></h2><p id="greetSub"></p></div><a class="btn gold" href="index.html" style="text-decoration:none">＋ New job order</a></div></div>
+      <div class="kgrid" id="kgrid"></div>
+      <div class="sechead"><h3 id="qTitle">All operations</h3><span class="n" id="qN">0</span><button class="clr" id="qClr" hidden>Clear filter ✕</button></div>
+      <div class="tools"><input class="search" id="qq" placeholder="Search patient, doctor, clinic or case number…" autocomplete="off"></div>
+      <div class="table" id="qTable"></div><div class="cards" id="qCards"></div>
+    </section>
+
+    <!-- STAFF REPORT -->
+    <section id="sec-staff" hidden>
+      <div class="top"><div><div class="hl">Production</div><h1>Staff report</h1><p>Who worked on what — from the Start / End on each job order</p></div><button class="btn" id="manage">Manage staff</button></div>
+      <div class="tools"><div class="seg" id="rPeriod"><button data-v="today" class="on">Today</button><button data-v="month">This month</button></div>
+        <div class="seg" id="rBy"><button data-v="station" class="on">By station</button><button data-v="person">By person</button></div></div>
+      <div class="kpis k4" id="rK"></div>
+      <div class="panel rep"><div class="rows" id="rRows"></div></div>
+      <p style="font-size:12px;color:var(--mut);margin-top:10px">A case counts once per person per station. Teeth = that case's units. Time doesn't include sessions still running. Auto-closed sessions (forgotten End) are counted but flagged.</p>
+    </section>
+
+    <!-- ARCHIVE -->
+    <section id="sec-arch" hidden>
+      <div class="top"><div><div class="hl">Archive</div><h1>Clinics, doctors, patients &amp; cases</h1></div></div>
+      <div class="chips" id="aTab"></div>
+      <div class="tools"><input class="search" id="aq" placeholder="Search…" autocomplete="off"></div>
+      <div class="table" id="aList" style="display:block"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar"><button data-s="ops" class="on"><span class="ic">◎</span>Operations<span class="bd" id="bdOps" hidden></span></button><button data-s="staff"><span class="ic">◷</span>Staff</button><button data-s="arch"><span class="ic">▤</span>Archive</button><button onclick="location.href='index.html'"><span class="ic">＋</span>New order</button></nav>
+
+<div class="dw" id="dw"><div class="bk" onclick="closeCase()"></div><div class="pn2" id="pn2"></div></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const {$,esc,fmt,fmtT,fmtDT,ago,dur,ini,tags,stChip,dueTxt,txLine,txShort,ST}=DA;
+DA.theme();
+let SEC="ops",QK="",QQ="",OPEN=null,TAB="overview",RP="today",RB="station",AT="clinics",AQ="";
+const C=()=>DA.DB.cases;
+
+// ---------- queues (same seven as the portal) ----------
+const QUEUES=[
+ {k:"pickup",l:"Pickup Impressions",s:"physical impressions to receive",cls:"w",act:true,f:c=>c.imp==="Physical"&&!c.impReceived&&c.status!=="shipped"},
+ {k:"upcoming",l:"Upcoming",s:"in design · coming to production",cls:"w",f:c=>["received","design","changes","awaiting","approved"].includes(c.status)},
+ {k:"print",l:"Job orders to print",s:"handed off by CAD",cls:"n",act:true,f:c=>c.status==="production"&&!c.printed},
+ {k:"production",l:"In production",s:"being manufactured",cls:"n",f:c=>c.status==="production"&&c.printed},
+ {k:"final_qc",l:"Final QC",s:"media + doctor approval",cls:"n",act:true,f:c=>c.status==="final_qc"},
+ {k:"ready_ship",l:"Ready to ship",s:"shipment entry",cls:"n",act:true,f:c=>c.status==="ready_ship"},
+ {k:"shipped",l:"Shipped",s:"dispatched to clinic",cls:"n green",f:c=>c.status==="shipped"}];
+const qOf=k=>QUEUES.find(q=>q.k===k);
+const needsHands=()=>C().filter(c=>QUEUES.some(q=>q.act&&q.f(c))).length;
+
+function go(s){SEC=s;document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===s));["ops","staff","arch"].forEach(x=>$("sec-"+x).hidden=x!==s);scrollTo(0,0);draw()}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(b.dataset.s));
+
+function drawOps(){
+  const nh=needsHands(),aw=C().filter(c=>c.status==="final_qc"&&c.finalApproval==="sent").length;
+  $("greet").textContent=DA.greet();
+  $("greetSub").textContent=`${C().filter(c=>c.status!=="shipped").length} cases in the lab · ${nh} need your hands · ${aw} awaiting doctor's final approval`;
+  $("kgrid").innerHTML=QUEUES.map(q=>{const n=C().filter(q.f).length;return `<button class="kpi ${q.cls} ${q.act&&n?"gold":""} ${QK===q.k?"on":""}" data-k="${q.k}">${q.act&&n?`<span class="pin">DO</span>`:""}<div class="l">${q.l}</div><div class="v">${n}</div><div class="s">${q.s}</div></button>`}).join("");
+  $("kgrid").querySelectorAll(".kpi").forEach(b=>b.onclick=()=>{QK=QK===b.dataset.k?"":b.dataset.k;drawOps()});
+  const q=qOf(QK);
+  let L=C().filter(c=>q?q.f(c):c.status!=="shipped");
+  if(QQ)L=L.filter(c=>(c.no+c.p+c.dr+c.clinic).toLowerCase().includes(QQ));
+  L.sort((a,b)=>QK==="shipped"?(b.ship?.date||0)-(a.ship?.date||0):(b.urgent-a.urgent)||(a.sent-b.sent));
+  $("qTitle").textContent=q?q.l:"All operations";$("qN").textContent=L.length;$("qClr").hidden=!q;
+  const hint=c=>c.imp==="Physical"&&!c.impReceived?`<span class="tag imp">IMPRESSION</span>`:"";
+  const stTxt=c=>c.status==="production"&&!c.printed?`<span class="st s-approved">Print job order</span>`:c.status==="final_qc"?`<span class="st s-final_qc">${c.finalApproval==="sent"?"Awaiting approval":c.finalMedia.length?"Send for approval":"Final media needed"}</span>`:stChip(c);
+  $("qTable").innerHTML=`<div class="tr thd"><div>Case</div><div>Clinic · Doctor</div><div>Patient</div><div>Treatment</div><div>Status</div><div>Sent</div></div>`+
+   (L.map(c=>`<div class="tr" data-no="${c.no}"><div class="cno">${c.no}</div><div class="cell"><b>${esc(c.clinic)}</b><span>${esc(c.dr)}</span></div>
+    <div class="cell"><b>${esc(c.p)}</b><span>${tags(c)+hint(c)||"Sent "+ago(c.sent)}</span></div><div class="dots">${txLine(c)}</div><div>${stTxt(c)}</div><div>${dueTxt(c)}</div></div>`).join("")||`<div class="empty">Nothing here yet</div>`);
+  $("qCards").innerHTML=L.map(c=>`<div class="card" data-no="${c.no}"><div class="r1"><span class="cno">${c.no} · ${fmt(c.sent)}</span>${stTxt(c)}</div>
+    <div class="pn">${esc(c.p)}${tags(c)}${hint(c)}</div><div class="dr">${esc(c.dr)} · ${esc(c.clinic)}</div><div class="r3"><div class="dots">${txLine(c)}</div>${dueTxt(c)}</div></div>`).join("")||`<div class="empty">Nothing here yet</div>`;
+  document.querySelectorAll("#qTable [data-no],#qCards [data-no]").forEach(e=>e.onclick=()=>openCase(e.dataset.no));
+}
+$("qq").oninput=e=>{QQ=e.target.value.toLowerCase();drawOps()};
+$("qClr").onclick=()=>{QK="";drawOps()};
+
+// ---------- case drawer ----------
+function sessHTML(c){
+  const S=DA.DB.sessions.filter(s=>s.case===c.no);
+  return `<div class="lbl">Stations</div><div class="kv">${DA.STATIONS.map(st=>{const live=S.find(s=>s.station===st&&!s.end),done=S.filter(s=>s.station===st&&s.end);
+    const t=id=>DA.DB.techs.find(x=>x.id===id)?.name||"?";
+    return `<div><span>${st}</span><b>${live?`<span style="color:var(--orange)">● ${esc(t(live.tech))}</span>`:done.length?`<span style="color:var(--green)">✓ ${esc(t(done[done.length-1].tech))}</span>`:`<span style="color:var(--mut)">—</span>`}</b></div>`}).join("")}</div>`;
+}
+function actionsHTML(c){
+  let h="";
+  if(c.imp==="Physical"&&!c.impReceived)h+=`<div class="banner gold"><b>Physical impression${c.pickup?" — pickup requested":""}</b>${c.pickup?"Arrange the courier, then mark":"Mark"} it received when it arrives at the lab.</div><button class="btn gold big" style="margin-top:8px" data-a="impIn">Impression received</button>`;
+  switch(c.status){
+    case "received":case "design":case "changes":case "awaiting":case "approved":
+      h+=`<div class="banner"><b>With CAD/CAM — ${ST[c.status]}</b>${c.designer?"Designer: "+c.designer:"Not picked up yet"}. It will appear in “Job orders to print” when CAD hands it off.</div>`;break;
+    case "production":
+      h+=c.printed?`<div class="banner"><b>In production</b>Job order printed. Technicians scan its QR to start each station.</div>${sessHTML(c)}<button class="btn big" style="margin-top:10px" data-a="print">Reprint job order</button>`
+        :`<div class="banner gold"><b>Job order to print</b>Print it with its QR code and put it with the case.</div><button class="btn gold big" style="margin-top:8px" data-a="print">🖨 Print job order</button>`;break;
+    case "final_qc":
+      h+=`<div class="lbl">Final case photos &amp; videos · ${c.finalMedia.length}</div>${c.finalMedia.length?`<div class="pgrid">${DA.mediaTiles(c.finalMedia)}</div>`:""}
+        <div class="drop" data-a="media" style="margin-top:8px"><b>＋ Upload final media</b>Needed before sending for approval</div>`;
+      h+=c.finalApproval==="sent"?`<div class="banner gold"><b>Waiting for doctor's final approval</b>Sent ${ago(c.events.filter(e=>/final approval/.test(e.txt)).pop()?.t||Date.now())}.</div>
+        <div class="btns2" style="margin-top:8px"><button class="btn green big" data-a="finalOk">Doctor approved</button><button class="btn big" data-a="finalNo">Doctor wants changes</button></div>`
+        :`<button class="btn gold big" style="margin-top:10px" data-a="sendFinal" ${c.finalMedia.length?"":"disabled"}>Send to doctor for final approval</button>`;break;
+    case "ready_ship":
+      h+=`<div class="banner green"><b>Approved — ready to ship</b>Enter the shipment details.</div>
+        <label class="f">Courier</label><select class="in" id="shC"><option>DHL</option><option>Aramex</option><option>FedEx</option><option>Hand delivery</option></select>
+        <label class="f">Tracking number</label><input class="in" id="shT" placeholder="e.g. 7482139">
+        <label class="f">Ship date</label><input class="in" type="date" id="shD" value="${new Date().toISOString().slice(0,10)}">
+        <button class="btn gold big" style="margin-top:12px" data-a="ship">Mark as shipped</button>`;break;
+    case "shipped":
+      h+=`<div class="banner green"><b>Shipped${c.ship?" · "+esc(c.ship.courier):""}</b>${c.ship?`Tracking ${esc(c.ship.tracking||"—")} · ${fmt(c.ship.date)}`:""}</div>`;break;
+  }
+  return h;
+}
+function openCase(no,keep){
+  const c=DA.get(no);if(OPEN!==no&&!keep)TAB="overview";OPEN=no;
+  const body=TAB==="overview"?`<div class="lbl">Teeth &amp; treatment</div>${DA.chartHTML(c.assign)}${DA.txSumHTML(c.assign)}<div class="lbl">Details</div>${DA.detailsHTML(c)}`
+    :TAB==="files"?DA.doctorMediaHTML(c)+(c.finalMedia.length?`<div class="lbl">Final media · ${c.finalMedia.length}</div><div class="pgrid">${DA.mediaTiles(c.finalMedia)}</div>`:""):DA.timelineHTML(c);
+  $("pn2").innerHTML=`<div class="grab"></div>
+   <div class="dh"><div><div class="cno">${c.no} · ${esc(c.clinic)}</div><h3>${esc(c.p)}${tags(c)}</h3><div class="sub">${esc(c.dr)} · ${c.gender==="F"?"Female":"Male"}, ${c.age} · sent ${fmt(c.sent)}</div></div><button class="x" onclick="closeCase()">✕</button></div>
+   ${DA.stepper(c)}<div style="margin-top:12px">${actionsHTML(c)}</div>
+   <div class="tabs2" style="margin-top:16px">${[["overview","Case details"],["files","Files"],["activity","Activity"]].map(([k,v])=>`<button class="${TAB===k?"on":""}" data-t="${k}">${v}</button>`).join("")}</div>${body}`;
+  $("pn2").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,no));
+  $("pn2").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;openCase(no,true)});
+  $("dw").classList.add("on");
+}
+function closeCase(){$("dw").classList.remove("on");OPEN=null}
+function act(a,no){
+  const c=DA.get(no),R="Reception";
+  if(a==="impIn")DA.update(no,{impReceived:true,impAt:Date.now()},"Physical impression received",R),DA.toast("Impression received");
+  if(a==="print"){printJobOrder(c);if(!c.printed)DA.update(no,{printed:true},"Job order printed",R)}
+  if(a==="media")return DA.pickFiles("image/*,video/*",async m=>{DA.toast("Uploading…");await DA.upload(no,"final",m.src,"",R);DA.toast("Uploaded to the case folder");draw()});
+  if(a==="sendFinal")DA.update(no,{finalApproval:"sent"},"Sent to doctor for final approval",R),DA.toast("Sent for final approval");
+  if(a==="finalOk")DA.update(no,{status:"ready_ship",finalApproval:"approved"},"Doctor approved the final case",c.dr),DA.toast("Approved — ready to ship");
+  if(a==="finalNo")return noteModal("Doctor wants changes","What does the doctor want changed? The case goes back to production.",m=>{DA.update(no,{status:"production",finalApproval:null,printed:true},"Doctor asked for final changes: "+m,c.dr);DA.toast("Back to production");draw()});
+  if(a==="ship"){const sh={courier:$("shC").value,tracking:$("shT").value.trim(),date:+new Date($("shD").value+"T12:00")};DA.update(no,{status:"shipped",ship:sh},`Shipped via ${sh.courier}${sh.tracking?" · "+sh.tracking:""}`,R);DA.toast("Marked as shipped")}
+  draw();
+}
+function noteModal(t,p,fn){$("mbox").innerHTML=`<h3>${t}</h3><p>${p}</p><textarea class="in" id="nmT" style="margin-top:12px"></textarea><div class="btns2" style="margin-top:14px"><button class="btn big" onclick="closeModal()">Cancel</button><button class="btn gold big" id="nmGo">Save</button></div>`;
+  $("nmGo").onclick=()=>{closeModal();fn($("nmT").value.trim()||"Changes requested")};$("modal").classList.add("on")}
+function closeModal(){$("modal").classList.remove("on")}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+
+// printed job order: see print.js (same Technician Work Card as the old portal)
+const printJobOrder=c=>DA.printJobOrder(c);
+
+// ---------- staff report ----------
+function report(){
+  const t0=+DA.today0(),m0=(()=>{const d=DA.today0();d.setDate(1);return +d})(),from=RP==="today"?t0:m0;
+  const S=DA.DB.sessions.filter(s=>s.start>=from);
+  const T=id=>DA.DB.techs.find(x=>x.id===id);
+  const key=s=>RB==="station"?s.station:(T(s.tech)?.merged?T(T(s.tech).merged):T(s.tech))?.name||"?";
+  const G={};S.forEach(s=>{(G[key(s)]=G[key(s)]||[]).push(s)});
+  const agg=list=>{const pass=new Set(),teeth={};let ms=0,auto=0;list.forEach(s=>{const p=s.case+"|"+s.tech+"|"+s.station;if(!pass.has(p)){pass.add(p);teeth[p]=s.units||0}if(s.end)ms+=s.end-s.start;if(s.reason==="auto")auto++});
+    return{cases:new Set(list.map(s=>s.case)).size,passes:pass.size,teeth:Object.values(teeth).reduce((a,b)=>a+b,0),ms,auto,live:list.filter(s=>!s.end).length}};
+  const all=agg(S);
+  $("rK").innerHTML=[["Cases worked",all.cases,""],["Teeth",all.teeth,"gold"],["Hours",dur(all.ms),""],["Auto-closed",all.auto,all.auto?"warn":""]].map(k=>`<div class="kpi ${k[2]}" style="cursor:default"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${RP==="today"?"today":"this month"}</div></div>`).join("");
+  const order=RB==="station"?DA.STATIONS.filter(s=>G[s]):Object.keys(G).sort();
+  $("rRows").innerHTML=order.length?order.map(k=>{const a=agg(G[k]);return `<div class="row"><div class="av">${RB==="station"?k[0]:ini(k)}</div><div class="mid"><b>${esc(k)}${a.live?` <span class="tag urg" style="background:rgba(240,162,74,.13);color:var(--orange)">● ${a.live} LIVE</span>`:""}</b><span class="d">${a.passes} passes</span></div>
+    <div class="num"><span><b>${a.cases}</b> cases</span><span><b>${a.teeth}</b> teeth</span><span><b>${dur(a.ms)}</b></span></div>
+    <div class="sess">${G[k].sort((x,y)=>y.start-x.start).map(s=>`<div><b>${s.case} · ${RB==="station"?esc(T(s.tech)?.name||"?"):s.station}</b><span>${fmt(s.start)} ${fmtT(s.start)} · ${s.end?dur(s.end-s.start):"running"}${s.reason==="auto"?'<span class="autot">AUTO</span>':s.reason==="taken_over"?'<span class="autot">TAKEN OVER</span>':""}</span></div>`).join("")}</div></div>`}).join("")
+    :`<div class="none">No station work recorded ${RP==="today"?"today":"this month"} yet</div>`;
+  $("rRows").querySelectorAll(".row").forEach(r=>r.onclick=()=>r.classList.toggle("open"));
+}
+[["rPeriod",v=>RP=v],["rBy",v=>RB=v]].forEach(([id,set])=>$(id).querySelectorAll("button").forEach(b=>b.onclick=()=>{set(b.dataset.v);$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));report()}));
+$("manage").onclick=manage;
+function manage(){
+  const L=DA.DB.techs.filter(t=>!t.merged);
+  $("mbox").innerHTML=`<h3>Manage staff</h3><p>Add, rename, retire, or merge two names that are the same person.</p>
+   <div style="margin-top:12px">${L.map(t=>`<div class="mrow ${t.active?"":"retired"}"><div class="av" style="width:30px;height:30px;font-size:11px">${ini(t.name)}</div><b>${esc(t.name)}</b>
+     <button class="btn" data-a="ren" data-id="${t.id}">Rename</button>${t.active?`<button class="btn" data-a="ret" data-id="${t.id}">Retire</button>`:`<button class="btn" data-a="act" data-id="${t.id}">Restore</button>`}<button class="btn" data-a="mrg" data-id="${t.id}">Merge</button></div>`).join("")}</div>
+   <label class="f">Add a technician</label><div style="display:flex;gap:8px"><input class="in" id="addN" placeholder="Full name"><button class="btn gold" id="addGo">Add</button></div>
+   <button class="btn big" style="margin-top:14px" onclick="closeModal()">Done</button>`;
+  $("addGo").onclick=async()=>{const n=$("addN").value.trim();if(!n)return;await DA.techOp("add",{name:n});manage();report()};
+  $("mbox").querySelectorAll("[data-a]").forEach(b=>b.onclick=async()=>{const t=DA.DB.techs.find(x=>x.id===+b.dataset.id);
+    if(b.dataset.a==="ren"){const n=prompt("New name",t.name);if(n&&n.trim())await DA.techOp("rename",{id:t.id,name:n.trim()})}
+    if(b.dataset.a==="ret")await DA.techOp("retire",{id:t.id});
+    if(b.dataset.a==="act")await DA.techOp("restore",{id:t.id});
+    if(b.dataset.a==="mrg"){const others=L.filter(x=>x.id!==t.id);
+      $("mbox").innerHTML=`<h3>Merge “${esc(t.name)}” into…</h3><p>All of ${esc(t.name)}'s work moves to the name you pick. Nothing is deleted.</p><div class="btns" style="margin-top:12px">${others.map(o=>`<button class="btn big" data-into="${o.id}">${esc(o.name)}</button>`).join("")}<button class="btn big" id="mBack">Back</button></div>`;
+      $("mbox").querySelectorAll("[data-into]").forEach(x=>x.onclick=async()=>{const n=DA.DB.sessions.filter(s=>s.tech===t.id).length;await DA.techOp("merge",{id:t.id,into:+x.dataset.into});DA.toast(`Merged · ${n} sessions moved`);manage();report()});
+      $("mBack").onclick=manage;return}
+    manage();report()});
+  $("modal").classList.add("on");
+}
+
+// ---------- archive ----------
+function drawArch(){
+  const tabs={clinics:"Clinics",doctors:"Doctors",patients:"Patients",cases:"Cases"};
+  const pats={};C().forEach(c=>{const k=c.p.toLowerCase()+"|"+c.clinic;(pats[k]=pats[k]||{p:c.p,clinic:c.clinic,dr:c.dr,cases:[]}).cases.push(c)});
+  const docs={};C().forEach(c=>{(docs[c.dr]=docs[c.dr]||{dr:c.dr,clinic:c.clinic,cases:[]}).cases.push(c)});
+  const cnt={clinics:DA.CLINICS.length,doctors:Object.keys(docs).length,patients:Object.keys(pats).length,cases:C().length};
+  $("aTab").innerHTML=Object.entries(tabs).map(([k,v])=>`<div class="chip ${AT===k?"on":""}" data-v="${k}">${v}<b>${cnt[k]}</b></div>`).join("");
+  $("aTab").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{AT=c.dataset.v;drawArch()});
+  const m=s=>!AQ||s.toLowerCase().includes(AQ);
+  const last=cs=>fmt(Math.max(...cs.map(c=>c.sent)));
+  let rows="";
+  if(AT==="clinics")rows=`<div class="arow thd" style="cursor:default"><div>Clinic</div><div class="hide-m">Location</div><div>Cases</div><div class="hide-m">Last case</div></div>`+DA.CLINICS.filter(cl=>m(cl.n+cl.c)).map(cl=>{const cs=C().filter(c=>c.clinic===cl.n);return `<div class="arow" data-f="${esc(cl.n)}"><div class="cell"><b>${esc(cl.n)}</b><span>${cl.docs.length} doctor${cl.docs.length>1?"s":""}</span></div><div class="hide-m" style="color:var(--mut)">${esc(cl.c)}</div><div><b>${cs.length}</b></div><div class="hide-m">${cs.length?last(cs):"—"}</div></div>`}).join("");
+  if(AT==="doctors")rows=`<div class="arow thd" style="cursor:default"><div>Doctor</div><div class="hide-m">Clinic</div><div>Cases</div><div class="hide-m">Last case</div></div>`+Object.values(docs).filter(d=>m(d.dr+d.clinic)).map(d=>`<div class="arow" data-f="${esc(d.dr)}"><div class="cell"><b>${esc(d.dr)}</b><span>${esc(d.clinic)}</span></div><div class="hide-m" style="color:var(--mut)">${esc(d.clinic)}</div><div><b>${d.cases.length}</b></div><div class="hide-m">${last(d.cases)}</div></div>`).join("");
+  if(AT==="patients")rows=`<div class="arow thd" style="cursor:default"><div>Patient</div><div class="hide-m">Doctor</div><div>Cases</div><div class="hide-m">Last case</div></div>`+Object.values(pats).filter(p=>m(p.p+p.dr+p.clinic)).map(p=>`<div class="arow" data-no="${p.cases[0].no}"><div class="cell"><b>${esc(p.p)}</b><span>${esc(p.clinic)}</span></div><div class="hide-m" style="color:var(--mut)">${esc(p.dr)}</div><div><b>${p.cases.length}</b></div><div class="hide-m">${last(p.cases)}</div></div>`).join("");
+  if(AT==="cases")rows=`<div class="arow thd" style="cursor:default"><div>Case · patient</div><div class="hide-m">Clinic · doctor</div><div>Status</div><div class="hide-m">Sent</div></div>`+C().filter(c=>m(c.no+c.p+c.dr+c.clinic+c.shade)).sort((a,b)=>b.sent-a.sent).map(c=>`<div class="arow" data-no="${c.no}"><div class="cell"><b>${esc(c.p)}</b><span>${c.no} · ${txShort(c)}</span></div><div class="cell hide-m"><b>${esc(c.clinic)}</b><span>${esc(c.dr)}</span></div><div>${stChip(c)}</div><div class="hide-m">${fmt(c.sent)}</div></div>`).join("");
+  $("aList").innerHTML=rows||`<div class="empty">No results</div>`;
+  $("aList").querySelectorAll("[data-no]").forEach(e=>e.onclick=()=>openCase(e.dataset.no));
+  $("aList").querySelectorAll("[data-f]").forEach(e=>e.onclick=()=>{AQ=e.dataset.f.toLowerCase();$("aq").value=e.dataset.f;AT="cases";drawArch()});
+}
+$("aq").oninput=e=>{AQ=e.target.value.toLowerCase();drawArch()};
+
+function draw(){
+  const nh=needsHands();$("ctOps").textContent=nh;$("ctOps").hidden=!nh;$("bdOps").hidden=!nh;$("bdOps").textContent=nh;
+  if(SEC==="ops")drawOps();if(SEC==="staff")report();if(SEC==="arch")drawArch();
+  if(OPEN)openCase(OPEN,true);
+}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeCase()}});
+DA.onChange(()=>draw());
+DA.staffGate(()=>draw());
+</script>
+</body>
+</html>

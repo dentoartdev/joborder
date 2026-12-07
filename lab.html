@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dento Art · Lab Cases</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lab Cases">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="common.css">
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="print.js"></script>
+<style>
+.tr{grid-template-columns:96px 1.25fr 1fr 1.5fr .7fr 150px 96px}
+.lnk{display:grid;grid-template-columns:1.1fr 2fr auto;gap:12px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+.lnk:last-child{border-bottom:0}
+.lnk code{font-size:12px;color:var(--mut);background:var(--card2);border:1px solid var(--line);border-radius:9px;padding:7px 9px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.lnk .b2{display:flex;gap:6px}
+.stbtns{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.stbtns button{border:1px solid var(--line);background:var(--card);color:var(--mut);border-radius:10px;padding:8px 4px;font-size:11px;font-weight:700;cursor:pointer}
+.stbtns button.cur{background:linear-gradient(135deg,#f2dc9b,#c9a227);color:#1a1405;border-color:transparent}
+.goto{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.goto a{text-decoration:none;text-align:center}
+@media(max-width:860px){.lnk{grid-template-columns:1fr;gap:8px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <img class="logo" src="logo.png" alt="Dento Art">
+    <div class="role">Lab dashboard</div>
+    <button class="nav on" data-s="cases"><span class="ic">▤</span>All cases <span class="ct" id="navCt">0</span></button>
+    <button class="nav" data-s="links"><span class="ic">🔗</span>Clinic links</button>
+    <div style="height:10px"></div>
+    <div class="hl" style="margin:0 12px 6px">Workspaces</div>
+    <a class="nav" href="cad.html" style="text-decoration:none"><span class="ic">◎</span>CAD/CAM</a>
+    <a class="nav" href="reception.html" style="text-decoration:none"><span class="ic">🛎</span>Reception</a>
+    <a class="nav" href="tech.html" style="text-decoration:none"><span class="ic">🔥</span>Technician</a>
+    <div class="sp"></div>
+    <a class="btn gold big" href="index.html" style="text-decoration:none;text-align:center">＋ New job order</a>
+    <div class="me"><div class="av">DA</div><div><b>Dento Art</b><span>Lab manager</span></div><button class="th" style="margin-left:auto" title="Theme">◐</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="mhead"><img class="logo" src="logo.png" alt="Dento Art"><div style="display:flex;align-items:center;gap:10px"><span class="rl">Lab</span><button class="th" title="Theme">◐</button></div></div>
+
+    <section id="sec-cases">
+      <div class="top"><div><div class="hl">Lab dashboard</div><h1>Cases</h1><p id="today"></p></div></div>
+      <div class="kpis k4" id="kpis"></div>
+      <div class="tools"><input class="search" id="q" placeholder="Search patient, doctor, clinic or case number…" autocomplete="off"><select class="sel" id="fClinic"></select></div>
+      <div class="chips" id="fStage"></div>
+      <div class="table" id="table"></div><div class="cards" id="cards"></div>
+    </section>
+
+    <section id="sec-links" hidden>
+      <div class="top"><div><div class="hl">Clinics</div><h1>Clinic links</h1><p>Send each clinic its own link. They only ever see their own doctors and cases.</p></div><button class="btn gold" id="addCl">＋ Add clinic</button></div>
+      <div class="table" id="links" style="display:block"></div>
+    </section>
+  </main>
+</div>
+<nav class="tabbar"><button data-s="cases" class="on"><span class="ic">▤</span>Cases</button><button data-s="links"><span class="ic">🔗</span>Links</button><button onclick="location.href='reception.html'"><span class="ic">🛎</span>Reception</button><button onclick="location.href='index.html'"><span class="ic">＋</span>New</button></nav>
+
+<div class="dw" id="dw"><div class="bk" onclick="closeCase()"></div><div class="pn2" id="pn2"></div></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const {$,esc,fmt,ini,ST,tags,stChip,dueTxt,txLine}=DA;
+DA.theme();
+let SEC="cases",F={stage:"active",clinic:"",q:"",kpi:""},OPEN=null,TAB="overview";
+const C=()=>DA.DB.cases,t0=()=>+DA.today0();
+$("today").textContent=new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+function go(s){SEC=s;document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===s));["cases","links"].forEach(x=>$("sec-"+x).hidden=x!==s);draw()}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(b.dataset.s));
+$("q").oninput=e=>{F.q=e.target.value.toLowerCase();draw()};
+$("fClinic").onchange=e=>{F.clinic=e.target.value;draw()};
+
+function list(){
+  return C().filter(c=>{
+    if(F.clinic&&c.clinic!==F.clinic)return false;
+    if(F.q&&!(c.no+c.p+c.dr+c.clinic).toLowerCase().includes(F.q))return false;
+    if(F.kpi==="today"&&c.sent<t0())return false;
+    if(F.kpi==="urgent"&&!(c.urgent&&c.status!=="shipped"))return false;
+    if(F.stage==="active")return c.status!=="shipped";
+    if(F.stage==="all")return true;
+    return c.status===F.stage;
+  }).sort((a,b)=>a.status==="shipped"||b.status==="shipped"?b.sent-a.sent:(b.urgent-a.urgent)||(a.sent-b.sent));
+}
+function drawCases(){
+  $("fClinic").innerHTML=`<option value="">All clinics</option>`+DA.CLINICS.map(c=>`<option ${F.clinic===c.n?"selected":""}>${esc(c.n)}</option>`).join("");
+  const act=C().filter(c=>c.status!=="shipped");
+  const K=[["active","In the lab",act.length,"active cases",""],["today","New today",C().filter(c=>c.sent>=t0()).length,"received","gold"],
+["urgent","Urgent",act.filter(c=>c.urgent).length,"open","red"],
+    ["ready_ship","Ready to ship",C().filter(c=>c.status==="ready_ship").length,"approved","green"]];
+  $("kpis").innerHTML=K.map(k=>`<button class="kpi ${k[4]} ${(F.kpi===k[0])||(!F.kpi&&F.stage===k[0])?"on":""}" data-k="${k[0]}"><div class="l">${k[1]}</div><div class="v">${k[2]}</div><div class="s">${k[3]}</div></button>`).join("");
+  $("kpis").querySelectorAll(".kpi").forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==="active"||k==="ready_ship"){F.kpi="";F.stage=k}else{F.kpi=F.kpi===k?"":k;F.stage="active"}draw()});
+  const cnt=s=>s==="active"?act.length:s==="all"?C().length:C().filter(c=>c.status===s).length;
+  $("fStage").innerHTML=["active",...Object.keys(ST),"all"].map(s=>`<div class="chip ${F.stage===s?"on":""}" data-s2="${s}">${s==="active"?"Active":s==="all"?"All":ST[s]}<b>${cnt(s)}</b></div>`).join("");
+  $("fStage").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{F.stage=c.dataset.s2;F.kpi="";draw()});
+  $("navCt").textContent=act.length;
+  const L=list();
+  $("table").innerHTML=`<div class="tr thd"><div>Case</div><div>Clinic · Doctor</div><div>Patient</div><div>Treatment</div><div>Shade</div><div>Status</div><div>Sent</div></div>`+
+   (L.map(c=>`<div class="tr" data-no="${c.no}"><div class="cno">${c.no}</div><div class="cell"><b>${esc(c.clinic)}</b><span>${esc(c.dr)}</span></div>
+     <div class="cell"><b>${esc(c.p)}</b><span>${tags(c)||"Sent "+fmt(c.sent)}</span></div><div class="dots">${txLine(c)}</div><div class="cell"><b>${esc(c.shade)}</b></div><div>${stChip(c)}</div><div>${dueTxt(c)}</div></div>`).join("")||`<div class="empty">No cases match</div>`);
+  $("cards").innerHTML=L.map(c=>`<div class="card" data-no="${c.no}"><div class="r1"><span class="cno">${c.no} · ${fmt(c.sent)}</span>${stChip(c)}</div>
+     <div class="pn">${esc(c.p)}${tags(c)}</div><div class="dr">${esc(c.dr)} · ${esc(c.clinic)}</div><div class="r3"><div class="dots">${txLine(c)}</div>${dueTxt(c)}</div></div>`).join("")||`<div class="empty">No cases match</div>`;
+  document.querySelectorAll("main [data-no]").forEach(e=>e.onclick=()=>openCase(e.dataset.no));
+}
+const linkOf=cl=>new URL("index.html?c="+cl.t,location.href).href;
+function drawLinks(){
+  $("links").innerHTML=DA.CLINICS.map(cl=>{const n=C().filter(c=>c.clinic===cl.n).length;return `<div class="lnk"><div class="cell"><b>${esc(cl.n)}</b><span>${esc(cl.c)} · ${cl.docs.length} doctor${cl.docs.length===1?"":"s"} · ${n} case${n===1?"":"s"}</span></div>
+    <code>${esc(linkOf(cl))}</code><div class="b2"><button class="btn" data-copy="${cl.t}">Copy link</button><a class="btn gold" href="${linkOf(cl)}" target="_blank" style="text-decoration:none">Open</a></div></div>`}).join("");
+  $("links").querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const u=linkOf(DA.clinicByCode(b.dataset.copy));(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>DA.toast("Link copied")).catch(()=>{prompt("Copy this link",u)})});
+}
+$("addCl").onclick=()=>{
+  $("mbox").innerHTML=`<h3>Add a clinic</h3><p>It gets its own private link right away.</p><label class="f">Clinic name</label><input class="in" id="clN" placeholder="e.g. Bright Smile Clinic"><label class="f">City · country</label><input class="in" id="clC" placeholder="e.g. Amman · Jordan">
+   <div class="btns2" style="margin-top:14px"><button class="btn big" onclick="closeModal()">Cancel</button><button class="btn gold big" id="clGo">Create link</button></div>`;
+  $("clGo").onclick=async()=>{const n=$("clN").value.trim();if(!n)return $("clN").focus();if(DA.CLINICS.some(c=>c.n.toLowerCase()===n.toLowerCase()))return DA.toast("That clinic already exists");
+    $("clGo").disabled=true;$("clGo").textContent="Creating…";
+    try{await DA.clinicAdd(n,$("clC").value.trim()||"—");closeModal();DA.toast("Clinic added — copy its link");draw()}catch(e){$("clGo").disabled=false;$("clGo").textContent="Create link"}};
+  $("modal").classList.add("on");setTimeout(()=>$("clN").focus(),50)};
+function closeModal(){$("modal").classList.remove("on")}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+
+function openCase(no,keep){
+  const c=DA.get(no);if(OPEN!==no&&!keep)TAB="overview";OPEN=no;
+  const body=TAB==="overview"?`<div class="lbl">Teeth &amp; treatment</div>${DA.chartHTML(c.assign)}${DA.txSumHTML(c.assign)}<div class="lbl">Details</div>${DA.detailsHTML(c)}
+      <div class="lbl">Who's on it</div><div class="kv"><div><span>Designer</span><b>${c.designer||"—"}</b></div><div><span>Job order</span><b>${c.printed?"Printed":"Not printed"}</b></div></div>`
+    :TAB==="files"?DA.doctorMediaHTML(c)+(c.finalMedia.length?`<div class="lbl">Final media · ${c.finalMedia.length}</div><div class="pgrid">${DA.mediaTiles(c.finalMedia)}</div>`:""):DA.timelineHTML(c);
+  $("pn2").innerHTML=`<div class="grab"></div>
+   <div class="dh"><div><div class="cno">${c.no} · ${esc(c.clinic)}</div><h3>${esc(c.p)}${tags(c)}</h3><div class="sub">${esc(c.dr)} · ${c.gender==="F"?"Female":"Male"}, ${esc(c.age)}</div></div><button class="x" onclick="closeCase()">✕</button></div>
+   ${DA.stepper(c)}
+   <div class="lbl">Status — manager override</div>
+   <div class="stbtns">${Object.keys(ST).map(s=>`<button class="${c.status===s?"cur":""}" data-st="${s}">${ST[s]}</button>`).join("")}</div>
+   <div class="lbl">Open in workspace</div>
+   <div class="goto"><a class="btn" href="cad.html">CAD/CAM</a><a class="btn" href="reception.html">Reception</a><a class="btn" href="tech.html?t=${c.qt}" target="_blank">Technician (QR)</a><button class="btn" id="prJO">🖨 Print job order</button><a class="btn" href="index.html?c=${DA.CLINICS.find(x=>x.n===c.clinic)?.t||""}&tab=cases" target="_blank">Clinic view</a></div>
+   <div class="tabs2" style="margin-top:16px">${[["overview","Overview"],["files","Files"],["activity","Activity"]].map(([k,v])=>`<button class="${TAB===k?"on":""}" data-t="${k}">${v}</button>`).join("")}</div>${body}`;
+  $("pn2").querySelectorAll("[data-st]").forEach(b=>b.onclick=()=>{const s=b.dataset.st;if(s===c.status)return;
+    const patch={status:s};if(s==="production"&&!c.printed)patch.printed=false;if(s==="ready_ship")patch.finalApproval="approved";
+    DA.update(no,patch,"Status set to “"+ST[s]+"” by the lab manager","Lab manager");DA.toast("Status updated");draw()});
+  $("pn2").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;openCase(no,true)});
+  $("prJO").onclick=()=>{DA.printJobOrder(c);if(c.status==="production"&&!c.printed){DA.update(no,{printed:true},"Job order printed","Lab manager");draw()}};
+  $("dw").classList.add("on");
+}
+function closeCase(){$("dw").classList.remove("on");OPEN=null}
+function draw(){if(SEC==="cases")drawCases();else drawLinks();if(OPEN)openCase(OPEN,true)}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeCase()}});
+DA.onChange(()=>draw());
+DA.staffGate(()=>draw());
+</script>
+</body>
+</html>

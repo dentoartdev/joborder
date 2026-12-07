@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dento Art · Technician</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Technician">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="common.css">
+<script src="data.js"></script>
+<style>
+.wrap{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 40px)}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 0 16px;gap:10px}
+header .logo{height:30px}
+header .rl{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;color:var(--gold);font-weight:800}
+.lay{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+.lay .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(max-width:860px){.lay{grid-template-columns:1fr}}
+.who{display:flex;align-items:center;gap:12px}
+.who .av{width:44px;height:44px;font-size:15px}
+.who b{display:block;font-size:16px}
+.who span{font-size:12.5px;color:var(--mut)}
+.who .btn{margin-left:auto}
+.names{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.names .chip{font-size:14px;padding:10px 15px}
+.stations{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stn{border:1px solid var(--line);background:var(--card2);border-radius:16px;padding:14px;text-align:left;cursor:pointer;color:var(--txt);position:relative;min-height:104px;display:flex;flex-direction:column}
+.stn b{font-size:15px}
+.stn .s{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.35}
+.stn .go2{margin-top:auto;padding-top:10px;font-size:12.5px;font-weight:800}
+.stn.free .go2{color:var(--gold)}
+.stn.mine{border-color:var(--gold2);background:linear-gradient(135deg,rgba(220,188,106,.13),transparent)}
+.stn.mine .go2{color:var(--gold)}
+.stn.other{border-color:rgba(240,162,74,.4)}
+.stn.other .go2{color:var(--orange)}
+.stn .dot{position:absolute;top:14px;right:14px;width:9px;height:9px;border-radius:50%;background:var(--line)}
+.stn.mine .dot{background:var(--gold);box-shadow:0 0 0 4px rgba(220,188,106,.18);animation:pulse 1.6s infinite}
+.stn.other .dot{background:var(--orange)}
+.stn.done .dot{background:var(--green)}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(220,188,106,0)}}
+.live{font-size:30px;font-weight:800;letter-spacing:-.8px;color:var(--gold);font-variant-numeric:tabular-nums}
+.pick{display:flex;flex-direction:column;gap:8px}
+.scan{text-align:center;padding:34px 16px}
+.scan .big{font-size:46px}
+.scan h2{font-size:20px;margin-top:8px}
+.scan p{color:var(--mut);font-size:13.5px;margin-top:4px}
+.hist{display:flex;flex-direction:column;gap:6px}
+.hist div{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:9px 12px;background:var(--card2);border:1px solid var(--line);border-radius:11px}
+.hist span{color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><img class="logo" src="logo.png" alt="Dento Art"><div style="display:flex;align-items:center;gap:10px"><span class="rl">Technician</span><button class="th" title="Theme">◐</button></div></header>
+  <div id="root"></div>
+</div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const {$,esc,fmt,fmtT,dur,ini,tags,stChip,ST}=DA;
+DA.theme();
+const params=new URLSearchParams(location.search);
+const TOKEN=params.get("t");let CASE=null;
+let ME=(()=>{try{return +localStorage.getItem("tech_me")||null}catch(e){return null}})();
+const T=()=>DA.DB.techs.filter(t=>t.active&&!t.merged);
+const tech=id=>DA.DB.techs.find(t=>t.id===id);
+const setMe=id=>{ME=id;try{id?localStorage.setItem("tech_me",id):localStorage.removeItem("tech_me")}catch(e){}};
+
+// ---------- name matching (same idea as the portal's duplicate guard: it only ASKS) ----------
+const norm=s=>s.toLowerCase().replace(/[^a-z\s]/g,"").replace(/(.)\1+/g,"$1").replace(/ou|oo/g,"u").replace(/ee/g,"i").replace(/[aeiouy]/g,"").replace(/\s+/g," ").trim();
+function lev(a,b){const m=[...Array(b.length+1)].map((_,i)=>[i]);for(let j=1;j<=a.length;j++)m[0][j]=j;for(let i=1;i<=b.length;i++)for(let j=1;j<=a.length;j++)m[i][j]=Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(b[i-1]===a[j-1]?0:1));return m[b.length][a.length]}
+const similar=n=>T().filter(t=>{const a=norm(n),b=norm(t.name);return a===b||lev(a,b)<=Math.max(1,Math.floor(b.length/6))||a.split(" ")[0]===b.split(" ")[0]&&a.split(" ")[0].length>2});
+
+function draw(){
+  if(!TOKEN)return drawPick();
+  const c=DA.get(CASE);
+  if(!c){$("root").innerHTML=`<div class="panel scan"><div class="big">⚠️</div><h2>Case not found</h2><p>This QR code doesn't match a case. Ask reception to reprint the job order.</p></div>`;return}
+  if(!ME||!tech(ME)||!tech(ME).active)return drawName(c);
+  drawCase(c);
+}
+
+function drawPick(){
+  $("root").innerHTML=`<div class="panel scan"><div class="big">▦</div><h2>Scan the QR on the job order</h2><p>Each printed job order has a QR code that opens its case here.</p></div>`;
+}
+
+// step 1: who are you?
+function drawName(c){
+  $("root").innerHTML=`<div class="panel"><div class="hl">${c.no} · ${esc(c.p)}</div><h2 style="font-size:22px;margin-top:6px">Who are you?</h2><p style="color:var(--mut);font-size:13.5px;margin-top:3px">Tap your name. This phone will remember you.</p>
+   <div class="names" style="margin-top:14px">${T().map(t=>`<div class="chip" data-id="${t.id}">${esc(t.name)}</div>`).join("")}</div>
+   <label class="f" style="margin-top:18px">Not on the list? Type your name</label>
+   <div style="display:flex;gap:8px"><input class="in" id="nm" placeholder="Your full name" autocomplete="off"><button class="btn gold" id="nmGo">Add me</button></div></div>`;
+  document.querySelectorAll("[data-id]").forEach(e=>e.onclick=()=>{setMe(+e.dataset.id);draw()});
+  $("nmGo").onclick=async()=>{const n=$("nm").value.trim().replace(/\s+/g," ");if(n.length<3)return DA.toast("Please type your full name");
+    const sim=similar(n);
+    if(sim.length){$("mbox").innerHTML=`<h3>Is this you?</h3><p>We found a similar name. Pick yours so your work isn't split across two names.</p>
+      <div class="pick" style="margin-top:12px">${sim.map(t=>`<button class="btn big" data-id="${t.id}">Yes — ${esc(t.name)}</button>`).join("")}<button class="btn gold big" id="newOne">No, I'm new: ${esc(n)}</button></div>`;
+      $("mbox").querySelectorAll("[data-id]").forEach(b=>b.onclick=()=>{setMe(+b.dataset.id);closeModal();draw()});
+      $("newOne").onclick=async()=>{closeModal();await addTech(n);draw()};$("modal").classList.add("on");return}
+    await addTech(n);draw()};
+}
+async function addTech(n){const r=await DA.techOp("add",{name:n});setMe(r.id);DA.toast("Welcome, "+n.split(" ")[0])}
+
+// step 2: the case
+function sess(c){return DA.DB.sessions.filter(s=>s.case===c.no)}
+function drawCase(c){
+  const me=tech(ME),S=sess(c);
+  const st=DA.STATIONS.map(name=>{const live=S.find(s=>s.station===name&&!s.end),last=S.filter(s=>s.station===name&&s.end).sort((a,b)=>b.end-a.end)[0];
+    if(live&&live.tech===ME)return{name,cls:"mine",s:`You started at ${fmtT(live.start)}`,go:"■ Tap to END",live};
+    if(live)return{name,cls:"other",s:`${esc(tech(live.tech)?.name)} · working ${dur(Date.now()-live.start)}`,go:"Take over",live};
+    if(last)return{name,cls:"free done",s:`Done by ${esc(tech(last.tech)?.name)} · ${dur(last.end-last.start)}${last.reason==="auto"?" (auto-closed)":""}`,go:"▶ Start again"};
+    return{name,cls:"free",s:"Free",go:"▶ Tap to START"}});
+  const myLive=S.find(s=>!s.end&&s.tech===ME);
+  const canQC=c.status==="production";
+  $("root").innerHTML=`
+  <div class="panel" style="margin-bottom:12px"><div class="who"><div class="av">${ini(me.name)}</div><div><span>Working as</span><b>${esc(me.name)}</b></div><button class="btn" id="notMe">Not you?</button></div></div>
+  <div class="lay">
+   <div class="col">
+    <div class="panel">
+      <div class="dh" style="margin-bottom:6px"><div><div class="cno">${c.no} · ${esc(c.clinic)}</div><h3>${esc(c.p)}${tags(c)}</h3><div class="sub">${esc(c.dr)} · ${c.gender==="F"?"Female":"Male"}, ${c.age} · ${DA.units(c)} units</div></div>${stChip(c)}</div>
+      ${DA.stepper(c)}
+    </div>
+    <div class="panel">
+      <div class="ph2"><h3>Your station</h3><span class="sub">one person per station</span></div>
+      ${myLive?`<div class="banner gold" style="margin:0 0 10px"><b>${myLive.station} · in progress</b><span class="live" id="clock">${dur(Date.now()-myLive.start)}</span></div>`:""}
+      <div class="stations">${st.map(x=>`<button class="stn ${x.cls}" data-st="${x.name}"><span class="dot"></span><b>${x.name}</b><span class="s">${x.s}</span><span class="go2">${x.go}</span></button>`).join("")}</div>
+      <div class="banner" style="font-size:12px;color:var(--mut)">Forgot to press End? It closes automatically at the end of the day and is marked “auto-closed”.</div>
+    </div>
+    <div class="panel">
+      <div class="ph2"><h3>Final photos &amp; videos</h3><span class="n">${c.finalMedia.length}</span></div>
+      ${c.finalMedia.length?`<div class="pgrid" style="margin-bottom:10px">${DA.mediaTiles(c.finalMedia)}</div>`:""}
+      <div class="drop" id="fmDrop"><b>＋ Add final photos / videos</b>Shade check, close-ups, on the model</div>
+      ${canQC?`<button class="btn gold big" id="toQC" style="margin-top:10px" ${c.finalMedia.length?"":"disabled"}>Work finished — send to Final QC</button>`:`<div class="banner green"><b>${ST[c.status]}</b>This case has left production.</div>`}
+    </div>
+    <div class="panel"><div class="ph2"><h3>Work on this case</h3><span class="n">${S.length}</span></div>
+      <div class="hist">${S.length?S.sort((a,b)=>b.start-a.start).map(s=>`<div><b style="font-weight:650">${s.station} · ${esc(tech(s.tech)?.name||"?")}</b><span>${s.end?dur(s.end-s.start)+(s.reason==="auto"?" · auto":s.reason==="taken_over"?" · taken over":""):"in progress"} · ${fmt(s.start)}</span></div>`).join(""):`<div class="none" style="display:block">No one has started yet</div>`}</div></div>
+   </div>
+   <div class="col">
+    ${c.ctype==="Redo"?`<div class="panel" style="border-color:rgba(240,162,74,.4)"><div class="ph2"><h3>Redo / remake</h3></div><div class="note redo-n">${esc(c.redo||"No redo reason was provided.")}</div>
+      <div class="lbl">Original case</div><div class="row"><div class="av">${ini(c.p)}</div><div class="mid"><b>${esc(c.p)}</b><span class="d">Earlier case · same teeth · ${esc(c.shade)}</span></div></div></div>`:""}
+    <div class="panel"><div class="ph2"><h3>Teeth &amp; treatment</h3></div>${DA.chartHTML(c.assign)}${DA.txSumHTML(c.assign)}</div>
+    <div class="panel"><div class="ph2"><h3>Details</h3></div>${DA.detailsHTML(c)}</div>
+    <div class="panel"><div class="ph2"><h3>Doctor &amp; reference photos</h3></div>${DA.doctorMediaHTML(c)}</div>
+   </div>
+  </div>`;
+  $("notMe").onclick=()=>{setMe(null);draw()};
+  document.querySelectorAll(".stn").forEach(b=>b.onclick=()=>station(c,b.dataset.st));
+  $("fmDrop").onclick=()=>DA.pickFiles("image/*,video/*",async m=>{DA.toast("Uploading…");await DA.upload(c.no,"final",m.src,"",me.name);DA.toast("Uploaded");draw()});
+  if($("toQC"))$("toQC").onclick=async()=>{if(!c.finalMedia.length)return;$("toQC").disabled=true;
+    try{await DA.session("endAll",c.no,"",ME);await DA.update(c.no,{status:"final_qc",finalApproval:null},"Production finished — sent to Final QC",me.name);DA.toast("Sent to Final QC");draw()}catch(e){$("toQC").disabled=false}};
+}
+async function station(c,name){
+  const S=sess(c),live=S.find(s=>s.station===name&&!s.end),me=tech(ME);
+  if(live&&live.tech===ME){const d=dur(Date.now()-live.start);await DA.session("end",c.no,name,ME);DA.toast(`${name} ended · ${d}`);return draw()}
+  if(live){const who=tech(live.tech)?.name||"someone";
+    $("mbox").innerHTML=`<h3>${name} is held by ${esc(who)}</h3><p>${esc(who)} started ${dur(Date.now()-live.start)} ago. Taking over closes their session and starts yours.</p>
+     <div class="btns2" style="margin-top:16px"><button class="btn big" onclick="closeModal()">Cancel</button><button class="btn gold big" id="tk">Take over</button></div>`;
+    $("tk").onclick=async()=>{closeModal();await DA.session("takeover",c.no,name,ME);DA.toast(`${name} started`);draw()};
+    $("modal").classList.add("on");return}
+  try{await DA.session("start",c.no,name,ME);DA.toast(`${name} started`)}catch(e){}
+  draw();
+}
+function closeModal(){$("modal").classList.remove("on")}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+setInterval(()=>{const el=$("clock");if(!el)return;const s=DA.DB.sessions.find(x=>x.case===CASE&&!x.end&&x.tech===ME);if(s)el.textContent=dur(Date.now()-s.start)},15000);
+DA.onChange(()=>{if(CASE&&!document.querySelector(".modal.on"))draw()});
+if(!TOKEN)draw();
+else{DA.loading(true);DA.boot({t:TOKEN}).then(()=>{CASE=DA.DB.cases[0].no;DA.loading(false);draw();DA.startPolling(15000)})
+  .catch(e=>{DA.loading(false);$("root").innerHTML=`<div class="panel scan"><div class="big">⚠️</div><h2>${e.code==="NOT_ALLOWED"?"Case not found":"Can't reach the server"}</h2><p>${e.code==="NOT_ALLOWED"?"This QR code doesn't match a case. Ask reception to reprint the job order.":"Check the internet connection and try again."}</p></div>`})}
+</script>
+</body>
+</html>

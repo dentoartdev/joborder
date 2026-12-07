@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dento Art · CAD/CAM</title>
+<meta name="theme-color" content="#0a0a0a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CAD/CAM">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="common.css">
+<script src="data.js"></script>
+<style>
+.tr{grid-template-columns:96px 1.2fr 1fr 1.5fr 128px 92px 110px}
+.tr.lib{grid-template-columns:96px 1.2fr 1fr 1.5fr 140px 92px 90px}
+.dash{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}
+.dash .col{display:flex;flex-direction:column;gap:12px;min-width:0}
+@media(max-width:1100px){.dash{grid-template-columns:1fr}}
+.kpis.k4 .kpi{min-width:150px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <img class="logo" src="logo.png" alt="Dento Art">
+    <div class="role">CAD/CAM Workstation</div>
+    <button class="nav on" data-s="dash"><span class="ic">◎</span>Dashboard</button>
+    <button class="nav" data-s="queue"><span class="ic">☰</span>My queue <span class="ct" id="ctQ">0</span></button>
+    <button class="nav" data-s="lib"><span class="ic">▤</span>Case library</button>
+    <div class="sp"></div>
+    <div class="me"><div class="av" id="meAv"></div><div><span>Signed in as</span><select id="meSel1"></select></div><button class="th" style="margin-left:auto" title="Theme">◐</button></div>
+  </aside>
+
+  <main class="main">
+    <div class="mhead"><img class="logo" src="logo.png" alt="Dento Art"><div style="display:flex;align-items:center;gap:8px"><select class="sel" id="meSel2" style="padding:7px 10px;font-size:13px"></select><button class="th" title="Theme">◐</button></div></div>
+
+    <!-- DASHBOARD -->
+    <section id="sec-dash">
+      <div class="hero"><div class="hl">CAD/CAM Workstation</div><h2 id="greet"></h2><p id="greetSub"></p></div>
+      <div class="kpis k4" id="kpis"></div>
+      <div class="dash">
+        <div class="col">
+          <div class="panel red" id="pBack"></div>
+          <div class="panel" id="pPick"></div>
+          <div class="panel" id="pHands"></div>
+        </div>
+        <div class="col">
+          <div class="panel" id="pWeek"></div>
+          <div class="panel" id="pAwait"></div>
+          <div class="panel" id="pReady"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUEUE -->
+    <section id="sec-queue" hidden>
+      <div class="top"><div><div class="hl">CAD/CAM</div><h1>My queue</h1><p>Everything in the design stage</p></div></div>
+      <div class="tools"><input class="search" id="qq" placeholder="Search patient, doctor, clinic or case number…" autocomplete="off">
+        <div class="seg" id="qWho"><button data-v="all" class="on">All designers</button><button data-v="me">Only mine</button></div></div>
+      <div class="chips" id="qStage"></div>
+      <div class="table" id="qTable"></div><div class="cards" id="qCards"></div>
+    </section>
+
+    <!-- LIBRARY -->
+    <section id="sec-lib" hidden>
+      <div class="top"><div><div class="hl">CAD/CAM</div><h1>Case library</h1><p>Every case, all stages — search the archive</p></div></div>
+      <div class="tools"><input class="search" id="lq" placeholder="Search patient, doctor, clinic, case number or shade…" autocomplete="off"><select class="sel" id="lClinic"></select></div>
+      <div class="chips" id="lStage"></div>
+      <div class="table" id="lTable"></div><div class="cards" id="lCards"></div>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar"><button data-s="dash" class="on"><span class="ic">◎</span>Dashboard</button><button data-s="queue"><span class="ic">☰</span>Queue<span class="bd" id="bdQ" hidden></span></button><button data-s="lib"><span class="ic">▤</span>Library</button></nav>
+
+<div class="dw" id="dw"><div class="bk" onclick="closeCase()"></div><div class="pn2" id="pn2"></div></div>
+<div class="modal" id="modal"><div class="mbox" id="mbox"></div></div>
+
+<script>
+const {$,esc,fmt,ago,ini,ST,tags,stChip,dueTxt,txLine,txShort}=DA;
+let ME=(()=>{try{return localStorage.getItem("cad_me")||""}catch(e){return ""}})();
+let SEC="dash",Q={stage:"all",who:"all",q:""},L={stage:"all",clinic:"",q:""},OPEN=null,TAB="overview";
+const CAD_ST=["received","design","changes","awaiting","approved"];
+DA.theme();
+
+// who am I — designers are kept on the server; anyone can add their name once
+function initSel(){
+  if(!DA.DESIGNERS.includes(ME))ME=DA.DESIGNERS[0]||"";
+  ["meSel1","meSel2"].forEach(id=>{$(id).innerHTML=DA.DESIGNERS.map(n=>`<option ${n===ME?"selected":""}>${esc(n)}</option>`).join("")+`<option value="__add">＋ Add my name…</option>`;
+    $(id).onchange=e=>{if(e.target.value==="__add"){e.target.value=ME;return addMe()}ME=e.target.value;try{localStorage.setItem("cad_me",ME)}catch(x){}["meSel1","meSel2"].forEach(o=>$(o).value=ME);draw()}});
+  if(!ME)addMe();
+}
+function addMe(){$("mbox").innerHTML=`<h3>Your name</h3><p>Designers pick their name once on this device.</p><input class="in" id="dzN" style="margin-top:12px" placeholder="e.g. Omar"><div class="btns2" style="margin-top:14px"><button class="btn big" onclick="closeModal()">Cancel</button><button class="btn gold big" id="dzGo">Save</button></div>`;
+  $("dzGo").onclick=async()=>{const n=$("dzN").value.trim();if(!n)return;await DA.designerAdd(n);ME=n;try{localStorage.setItem("cad_me",ME)}catch(x){}closeModal();initSel();draw()};$("modal").classList.add("on");setTimeout(()=>$("dzN").focus(),50)}
+
+// navigation
+function go(s){SEC=s;document.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===s));["dash","queue","lib"].forEach(x=>$("sec-"+x).hidden=x!==s);scrollTo(0,0);draw()}
+document.querySelectorAll("[data-s]").forEach(b=>b.onclick=()=>go(b.dataset.s));
+
+const C=()=>DA.DB.cases;
+const mine=c=>c.designer===ME;
+const rowHTML=(c,act)=>`<div class="row" data-no="${c.no}"><div class="av">${ini(c.p)}</div><div class="mid"><b>${esc(c.p)}${tags(c)}</b><span class="d">${c.no} · ${esc(c.dr)} · ${txShort(c)}</span></div>${act?`<div class="act">${act}</div>`:""}<div class="act" style="text-align:right">${DA.dueTxt(c)}</div></div>`;
+const panel=(id,title,list,act,empty,sub)=>{$(id).innerHTML=`<div class="ph2"><h3>${title}</h3><span class="n">${list.length}</span>${sub?`<span class="sub">${sub}</span>`:""}</div><div class="rows">${list.length?list.map(c=>rowHTML(c,act&&act(c))).join(""):`<div class="none">${empty}</div>`}</div>`};
+const byDue=(a,b)=>(b.urgent-a.urgent)||(a.sent-b.sent);
+
+function drawDash(){
+  const rec=C().filter(c=>c.status==="received").sort(byDue),hands=C().filter(c=>c.status==="design"&&mine(c)).sort(byDue),
+    back=C().filter(c=>c.status==="changes"&&mine(c)).sort(byDue),aw=C().filter(c=>c.status==="awaiting"&&mine(c)).sort(byDue),
+    ready=C().filter(c=>c.status==="approved"&&mine(c)).sort(byDue);
+  $("greet").textContent=`${DA.greet()}, ${ME}`;
+  $("greetSub").textContent=`${hands.length} in your hands · ${back.length} bounced back · ${rec.length} waiting to be picked up`;
+  const K=[["Available",rec.length,"ready to pick up","gold","queue","received"],["In design",hands.length,"in your hands","","queue","design"],
+    ["Changes · awaiting",back.length+aw.length,`${back.length} changes · ${aw.length} with doctor`,back.length?"red":"","queue","changes"],["Ready for production",ready.length,"hand off","green","queue","approved"]];
+  $("kpis").innerHTML=K.map(k=>`<button class="kpi ${k[3]}" data-st="${k[5]}"><div class="l">${k[0]}</div><div class="v">${k[1]}</div><div class="s">${k[2]}</div></button>`).join("");
+  $("kpis").querySelectorAll(".kpi").forEach(b=>b.onclick=()=>{Q.stage=b.dataset.st;Q.who=b.dataset.st==="received"?"all":"me";go("queue")});
+  panel("pBack","Bounced back — needs revision",back,c=>`<button class="btn red" data-a="revise" data-no="${c.no}">Revise</button>`,"Nothing bounced back 🎉");
+  panel("pPick","Ready to pick up",rec,c=>`<button class="btn gold" data-a="start" data-no="${c.no}">Start</button>`,"No new cases waiting");
+  panel("pHands","In your hands",hands,c=>`<button class="btn" data-a="send" data-no="${c.no}">Send</button>`,"Pick up a case to start designing");
+  panel("pAwait","Awaiting doctor",aw,null,"Nothing waiting on doctors","sent for approval");
+  panel("pReady","Ready for production",ready,c=>`<button class="btn green" data-a="handoff" data-no="${c.no}">Hand off</button>`,"No approved designs waiting");
+  // this week — designs sent per day by me
+  const days=[...Array(7)].map((_,i)=>{const d=DA.today0();d.setDate(d.getDate()-6+i);return d});
+  const counts=days.map((d,i)=>{const n=C().reduce((s,c)=>s+c.events.filter(e=>e.by===ME&&/Sent to doctor|Revised design|Proceeded without/.test(e.txt)&&e.t>=+d&&e.t<+d+DA.day).length,0);return n});
+  const mx=Math.max(...counts,1),tot=counts.reduce((a,b)=>a+b,0);
+  $("pWeek").innerHTML=`<div class="ph2"><h3>This week</h3><span class="n">${tot}</span><span class="sub">designs sent</span></div><div class="bars">${counts.map((n,i)=>`<div class="bar ${i===6?"today":""}"><em>${n}</em><i style="height:${Math.max(6,n/mx*80)}px"></i><span>${days[i].toLocaleDateString("en-GB",{weekday:"short"})}</span></div>`).join("")}</div>`;
+}
+
+function listHTML(L2,lib){
+  const head=`<div class="tr thd ${lib?"lib":""}"><div>Case</div><div>Clinic · Doctor</div><div>Patient</div><div>Treatment</div><div>Status</div><div>Designer</div><div>Sent</div></div>`;
+  const rows=L2.map(c=>`<div class="tr ${lib?"lib":""}" data-no="${c.no}"><div class="cno">${c.no}</div><div class="cell"><b>${esc(c.clinic)}</b><span>${esc(c.dr)}</span></div>
+    <div class="cell"><b>${esc(c.p)}</b><span>${tags(c)||"&nbsp;"}</span></div><div class="dots">${txLine(c)}</div><div>${stChip(c)}</div><div class="cell"><b>${c.designer||"—"}</b></div><div>${lib?`<span class="due">${fmt(c.sent)}</span>`:dueTxt(c)}</div></div>`).join("");
+  const cards=L2.map(c=>`<div class="card" data-no="${c.no}"><div class="r1"><span class="cno">${c.no} · ${c.designer||"Unassigned"}</span>${stChip(c)}</div>
+    <div class="pn">${esc(c.p)}${tags(c)}</div><div class="dr">${esc(c.dr)} · ${esc(c.clinic)}</div><div class="r3"><div class="dots">${txLine(c)}</div>${lib?`<span class="due">${fmt(c.sent)}</span>`:dueTxt(c)}</div></div>`).join("");
+  return [head+(rows||`<div class="empty">No cases match</div>`),cards||`<div class="empty">No cases match</div>`];
+}
+function drawQueue(){
+  const base=C().filter(c=>CAD_ST.includes(c.status)&&(Q.who==="all"||mine(c)||c.status==="received"));
+  const cnt=s=>s==="all"?base.length:base.filter(c=>c.status===s).length;
+  $("qStage").innerHTML=["all",...CAD_ST].map(s=>`<div class="chip ${Q.stage===s?"on":""}" data-v="${s}">${s==="all"?"All":ST[s]}<b>${cnt(s)}</b></div>`).join("");
+  $("qStage").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{Q.stage=c.dataset.v;drawQueue()});
+  $("qWho").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.v===Q.who);b.onclick=()=>{Q.who=b.dataset.v;drawQueue()}});
+  const L2=base.filter(c=>(Q.stage==="all"||c.status===Q.stage)&&(!Q.q||(c.no+c.p+c.dr+c.clinic).toLowerCase().includes(Q.q))).sort(byDue);
+  const [t,cd]=listHTML(L2,false);$("qTable").innerHTML=t;$("qCards").innerHTML=cd;bind();
+}
+function drawLib(){
+  const groupsL={all:"All",design:"Design stage",production:"Production",final_qc:"Final QC",shipped:"Shipped"};
+  const inG=(c,g)=>g==="all"||(g==="design"?CAD_ST.includes(c.status):g==="production"?c.status==="production":g==="final_qc"?["final_qc","ready_ship"].includes(c.status):c.status==="shipped");
+  $("lStage").innerHTML=Object.entries(groupsL).map(([k,v])=>`<div class="chip ${L.stage===k?"on":""}" data-v="${k}">${v}<b>${C().filter(c=>inG(c,k)).length}</b></div>`).join("");
+  $("lStage").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{L.stage=c.dataset.v;drawLib()});
+  const L2=C().filter(c=>inG(c,L.stage)&&(!L.clinic||c.clinic===L.clinic)&&(!L.q||(c.no+c.p+c.dr+c.clinic+c.shade).toLowerCase().includes(L.q))).sort((a,b)=>b.sent-a.sent);
+  const [t,cd]=listHTML(L2,true);$("lTable").innerHTML=t;$("lCards").innerHTML=cd;bind();
+}
+$("qq").oninput=e=>{Q.q=e.target.value.toLowerCase();drawQueue()};
+$("lq").oninput=e=>{L.q=e.target.value.toLowerCase();drawLib()};
+$("lClinic").innerHTML=`<option value="">All clinics</option>`+DA.CLINICS.map(c=>`<option>${c.n}</option>`).join("");
+$("lClinic").onchange=e=>{L.clinic=e.target.value;drawLib()};
+
+function bind(){
+  document.querySelectorAll("main [data-no]").forEach(e=>e.onclick=ev=>{const a=ev.target.closest("[data-a]");if(a){ev.stopPropagation();act(a.dataset.a,a.dataset.no);return}openCase(e.dataset.no)});
+}
+function draw(){
+  $("meAv").textContent=ME?ini(ME):"?";
+  const qn=C().filter(c=>(c.status==="changes"&&mine(c))).length;
+  $("ctQ").textContent=C().filter(c=>CAD_ST.includes(c.status)).length;
+  $("bdQ").hidden=!qn;$("bdQ").textContent=qn;
+  if(SEC==="dash")drawDash();if(SEC==="queue")drawQueue();if(SEC==="lib")drawLib();
+  bind();
+  if(OPEN)openCase(OPEN,true);
+}
+
+// ---------- actions ----------
+function act(a,no){
+  const c=DA.get(no);
+  if(a==="start"){DA.update(no,{status:"design",designer:ME},"Design started",ME);DA.toast(`${no} is now in your hands`);draw();return}
+  if(a==="send"||a==="revise")return approvalModal(no,a==="revise");
+  if(a==="proceed")return confirmModal("Proceed without approval?","The design goes straight to production without the doctor's approval.","Proceed",()=>{DA.update(no,{status:"approved"},"Proceeded without doctor approval",ME);DA.toast("Moved to Ready for production");draw()});
+  if(a==="approvedPhone")return confirmModal("Doctor approved by phone / WhatsApp?","Record that the doctor approved this design outside the app.","Record approval",()=>{DA.update(no,{status:"approved"},"Design approved via phone / WhatsApp",ME);DA.toast("Design approved");draw()});
+  if(a==="changes")return changesModal(no);
+  if(a==="handoff"){DA.update(no,{status:"production",printed:false,prodAt:Date.now()},"Handed off to production — job order to print",ME);DA.toast("Handed off — reception will print the job order");draw();return}
+  if(a==="take"){DA.update(no,{designer:ME},"Case taken over by "+ME,ME);DA.toast("You now own this case");draw();return}
+}
+function approvalModal(no,revised){
+  const c=DA.get(no);const imgs=[];
+  $("mbox").innerHTML=`<h3>${revised?"Revised approval package":"Send for approval"}</h3><p>${c.no} · ${esc(c.p)} · ${esc(c.dr)}</p>
+   ${revised&&c.changesNote?`<div class="banner red"><b>Doctor asked for</b>${esc(c.changesNote)}</div>`:""}
+   <label class="f">Design images for the doctor</label><div class="drop" id="apDrop"><b>＋ Add design screenshots</b>Smile design, mock-up, proportions</div><div class="pgrid" id="apGrid" style="margin-top:8px"></div>
+   <label class="f">Message to the doctor (optional)</label><textarea class="in" id="apMsg" placeholder="e.g. Please check the length of the centrals"></textarea>
+   <div class="btns2" style="margin-top:14px"><button class="btn big" onclick="closeModal()">Cancel</button><button class="btn gold big" id="apGo">${revised?"Send revised design":"Send to doctor"}</button></div>`;
+  $("apDrop").onclick=()=>DA.pickFiles("image/*",m=>{if(m.src)imgs.push(m.src);$("apGrid").insertAdjacentHTML("beforeend",DA.mediaTiles([m]))});
+  $("apGo").onclick=async()=>{const b=$("apGo");b.disabled=true;
+    try{for(let i=0;i<imgs.length;i++){b.textContent=`Uploading ${i+1}/${imgs.length}…`;await DA.upload(no,"design",imgs[i],"",ME)}
+      b.textContent="Sending…";await DA.update(no,{status:"awaiting",designer:c.designer||ME,changesNote:revised?c.changesNote:null,designPkg:{msg:$("apMsg").value.trim(),by:c.designer||ME}},revised?"Revised design sent to doctor":"Sent to doctor for approval",ME);
+      closeModal();DA.toast("Sent to the doctor for approval");draw()}catch(e){b.disabled=false;b.textContent=revised?"Send revised design":"Send to doctor"}};
+  $("modal").classList.add("on");
+}
+function changesModal(no){
+  $("mbox").innerHTML=`<h3>Doctor asked for changes</h3><p>Write what the doctor wants changed — the case goes back to “Bounced back”.</p>
+   <textarea class="in" id="chMsg" style="margin-top:12px" placeholder="e.g. Make 11 and 21 slightly shorter"></textarea>
+   <div class="btns2" style="margin-top:14px"><button class="btn big" onclick="closeModal()">Cancel</button><button class="btn red big" id="chGo">Send back to design</button></div>`;
+  $("chGo").onclick=()=>{const m=$("chMsg").value.trim()||"Changes requested";DA.update(no,{status:"changes",changesNote:m},"Doctor asked for changes: "+m,DA.get(no).dr);closeModal();DA.toast("Case bounced back to design");draw()};
+  $("modal").classList.add("on");
+}
+function confirmModal(t,p,ok,fn){$("mbox").innerHTML=`<h3>${t}</h3><p>${p}</p><div class="btns2" style="margin-top:16px"><button class="btn big" onclick="closeModal()">Cancel</button><button class="btn gold big" id="cfGo">${ok}</button></div>`;
+  $("cfGo").onclick=()=>{closeModal();fn()};$("modal").classList.add("on")}
+function closeModal(){$("modal").classList.remove("on")}
+$("modal").onclick=e=>{if(e.target.id==="modal")closeModal()};
+
+// ---------- case drawer ----------
+function actionsHTML(c){
+  const own=c.designer===ME;
+  switch(c.status){
+    case "received":return `<button class="btn gold big" data-a="start">Start design</button>`;
+    case "design":return own?`<div class="btns"><button class="btn gold big" data-a="send">Send for approval</button><button class="btn big" data-a="proceed">Proceed without approval</button></div>`
+      :`<div class="banner">Being designed by <b style="display:inline">${c.designer}</b>.</div><button class="btn big" style="margin-top:8px" data-a="take">Take over this case</button>`;
+    case "changes":return `<div class="banner red"><b>Doctor asked for changes</b>${esc(c.changesNote||"")}</div><div class="btns" style="margin-top:8px"><button class="btn gold big" data-a="revise">Create revised package</button></div>`;
+    case "awaiting":return `<div class="banner gold"><b>Waiting for the doctor</b>Sent for approval ${ago(c.events.filter(e=>/Sent to doctor|Revised/.test(e.txt)).pop()?.t||c.sent)}.</div>
+      <div class="btns" style="margin-top:8px"><button class="btn green big" data-a="approvedPhone">Approved via phone / WhatsApp</button><button class="btn big" data-a="changes">Doctor asked for changes</button><button class="btn big" data-a="proceed">Proceed without approval</button></div>`;
+    case "approved":return `<div class="banner green"><b>Design approved</b>Ready to go to production.</div><button class="btn green big" style="margin-top:8px" data-a="handoff">Hand off to production</button>`;
+    default:return `<div class="banner">This case is past design — now <b style="display:inline">${ST[c.status]}</b>.</div>`;
+  }
+}
+function openCase(no,keep){
+  const c=DA.get(no);if(OPEN!==no&&!keep)TAB="overview";OPEN=no;
+  const body=TAB==="overview"?`<div class="lbl">Teeth &amp; treatment</div>${DA.chartHTML(c.assign)}${DA.txSumHTML(c.assign)}<div class="lbl">Details</div>${DA.detailsHTML(c)}`
+    :TAB==="files"?DA.doctorMediaHTML(c):DA.timelineHTML(c);
+  $("pn2").innerHTML=`<div class="grab"></div>
+   <div class="dh"><div><div class="cno">${c.no} · ${esc(c.clinic)}</div><h3>${esc(c.p)}${tags(c)}</h3><div class="sub">${esc(c.dr)} · ${c.gender==="F"?"Female":"Male"}, ${c.age} · ${c.designer?"Designer: "+c.designer:"Unassigned"}</div></div><button class="x" onclick="closeCase()">✕</button></div>
+   ${DA.stepper(c)}
+   <div style="margin-top:14px">${actionsHTML(c)}</div>
+   <div class="tabs2" style="margin-top:16px">${[["overview","Overview"],["files","Doctor files"],["activity","Activity"]].map(([k,v])=>`<button class="${TAB===k?"on":""}" data-t="${k}">${v}</button>`).join("")}</div>
+   ${body}`;
+  $("pn2").querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>act(b.dataset.a,no));
+  $("pn2").querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;openCase(no,true)});
+  $("dw").classList.add("on");
+}
+function closeCase(){$("dw").classList.remove("on");OPEN=null}
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeModal();closeCase()}});
+DA.onChange(()=>draw());
+DA.staffGate(()=>{initSel();draw()});
+</script>
+</body>
+</html>
