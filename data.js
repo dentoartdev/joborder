@@ -92,7 +92,7 @@ const scanTxt=c=>{const s=c.scan||{};if(c.imp==="Physical"||s.via==="physical")r
 const scanRef=c=>{const s=c.scan||{};if(!s.ref)return "";return s.via==="wetransfer"&&/^https?:\/\//i.test(s.ref)?`<a href="${esc(s.ref)}" target="_blank" rel="noopener" style="color:var(--gold)">Open link ↗</a>`:esc(s.ref)};
 const detailsHTML=c=>`<div class="kv"><div><span>Shade</span><b>${esc(c.shade)}</b></div><div><span>Scan sent by</span><b>${scanTxt(c)}</b>${scanRef(c)?`<span style="margin-top:3px;word-break:break-all">${scanRef(c)}</span>`:""}</div>
   <div><span>Case type</span><b>${c.ctype==="Redo"?"Redo / Remake":"New case"}</b></div><div><span>Mock-up</span><b>${c.mock==="Required"?"Required":"Without"}</b></div>
-  <div><span>Sent</span><b>${fmt(c.sent)}</b></div><div><span>Priority</span><b>${c.urgent?"Urgent":"Normal"}</b></div></div>
+  <div><span>Sent</span><b>${fmt(c.sent)}</b></div><div><span>Doctor</span><b>${esc(c.dr)}</b></div></div>
   ${c.redo?`<div class="lbl">Redo reason</div><div class="note redo-n">${esc(c.redo)}</div>`:""}
   ${c.notes?`<div class="lbl">Doctor's notes</div><div class="note">${esc(c.notes)}</div>`:""}`;
 const doctorMediaHTML=c=>{const P=(c.photoImgs||[]).length,R=(c.refImgs||[]).length,D=c.designPkg&&(c.designPkg.imgs||[]).length;
