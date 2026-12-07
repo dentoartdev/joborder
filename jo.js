@@ -8,7 +8,7 @@ function main(){
 const {TREAT,TK}=DA;
 const TOOTH="M20 2 C10 2 6 8 6 16 C6 24 8 28 10 34 C11 38 12 46 15 46 C17 46 17 40 18 36 C18.5 34 21.5 34 22 36 C23 40 23 46 25 46 C28 46 29 38 30 34 C32 28 34 24 34 16 C34 8 30 2 20 2 Z";
 const groups=DA.groups,esc=DA.esc,fmt=DA.fmt;
-const S={clinic:null,doc:null,newDoc:false,assign:{},active:"emaxVeneer",ctype:"New",mock:"Required",refs:[],refAck:false,shade:null,photos:[],gender:null,imp:"Scan"};
+const S={clinic:null,doc:null,newDoc:false,assign:{},active:"emaxVeneer",ctype:"New",mock:"Required",refs:[],refAck:false,shade:null,photos:[],gender:null,via:null,plat:null};
 const $=id=>document.getElementById(id);
 const ini=DA.ini;
 
@@ -74,7 +74,18 @@ function drawRefs(){$("rgrid").innerHTML=S.refs.map((src,i)=>`<div class="ph"><i
 $("rack").onchange=()=>{S.refAck=$("rack").checked;upd()};
 $("shade").oninput=()=>{S.shade=$("shade").value.trim()||null;upd()};
 function seg(el,key){$(el).querySelectorAll("button").forEach(b=>b.onclick=()=>{S[key]=b.dataset.v;$(el).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));upd()})}
-seg("gender","gender");seg("imp","imp");seg("mock","mock");
+seg("gender","gender");seg("mock","mock");
+// how the scan reaches the lab — required (direct upload comes later as another option here)
+const VIA=[["email","Email"],["platform","Scan platform"],["wetransfer","WeTransfer"],["physical","Physical impression"]];
+const PLATS=["iTero","3Shape TRIOS","Medit","Dentsply Sirona Connect","Carestream","Shining 3D"];
+function drawVia(){
+  $("via").innerHTML=VIA.map(([k,l])=>`<div class="chip ${S.via===k?"on":""}" data-v="${k}">${l}</div>`).join("");
+  $("via").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{S.via=c.dataset.v;drawVia();upd()});
+  $("plat").innerHTML=PLATS.map(p=>`<div class="chip ${S.plat===p?"on":""}" data-v="${p}">${p}</div>`).join("");
+  $("plat").querySelectorAll(".chip").forEach(c=>c.onclick=()=>{S.plat=c.dataset.v;drawVia();upd()});
+  $("viaPlat").hidden=S.via!=="platform";$("viaWT").hidden=S.via!=="wetransfer";$("viaMail").hidden=S.via!=="email";$("viaPhys").hidden=S.via!=="physical";
+}
+drawVia();
 const CATS=["Smile","Retracted","Shade tab","X-ray","Other"];
 $("drop").onclick=()=>$("file").click();
 $("file").onchange=e=>{[...e.target.files].forEach(f=>DA.compress(f,src=>{if(src){S.photos.push({src,cat:CATS[Math.min(S.photos.length,4)]});drawPh();upd()}}));e.target.value=""};
@@ -86,7 +97,7 @@ function drawPh(){$("grid").innerHTML=S.photos.map((p,i)=>`<div class="ph"><img 
 function upd(){
   const p=$("pname").value.trim(),g=groups(S.assign),n=Object.keys(S.assign).length;
   const refsOk=S.refs.length>0||S.refAck;
-  const miss=[!S.clinic&&"clinic",!S.doc&&"doctor",!p&&"patient name",!S.gender&&"gender",!n&&"teeth",!S.shade&&"shade",!refsOk&&"design references"].filter(Boolean);
+  const miss=[!S.clinic&&"clinic",!S.doc&&"doctor",!p&&"patient name",!S.gender&&"gender",!n&&"teeth",!S.shade&&"shade",!S.via&&"how the scan is sent",S.via==="platform"&&!S.plat&&"scan platform",!refsOk&&"design references"].filter(Boolean);
   [!!S.doc,!!(p&&S.gender),n>0,!!S.shade,refsOk].forEach((v,i)=>$("s"+(i+1))?.classList.toggle("on",!!v));
   $("go").disabled=miss.length>0;
   const work=g.map(x=>x.teeth.length+" × "+x.t.l).join(" · ");
@@ -102,7 +113,8 @@ $("go").onclick=async()=>{
   let c;
   try{
     c=await DA.addCase({clinicCode:S.clinic.t,dr:S.doc,p:$("pname").value.trim().replace(/\s+/g," "),gender:S.gender,age:$("page").value.trim()||"—",
-      assign:{...S.assign},shade:S.shade,urgent:false,ctype:S.ctype,redo:S.ctype==="Redo"?$("redo").value.trim():"",mock:S.mock,imp:S.imp==="Physical"?"Physical":"Scan",
+      assign:{...S.assign},shade:S.shade,urgent:false,ctype:S.ctype,redo:S.ctype==="Redo"?$("redo").value.trim():"",mock:S.mock,imp:S.via==="physical"?"Physical":"Scan",
+      scan:{via:S.via,platform:S.via==="platform"?S.plat:"",ref:S.via==="platform"?$("platRef").value.trim():S.via==="wetransfer"?$("wtLink").value.trim():S.via==="email"?$("mailFrom").value.trim():""},
       notes:$("notes").value.trim()});
   }catch(e){go.disabled=false;go.textContent="Send order";return}
   // photos → the case folder in the lab Drive, one at a time with progress

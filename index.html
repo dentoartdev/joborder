@@ -296,9 +296,28 @@ textarea.in{min-height:96px;resize:vertical;line-height:1.45}
     <div class="sh"><div class="n">·</div><h2>Shade</h2></div>
     <label class="f">Shade <span class="req">*</span></label>
     <input class="in" id="shade" placeholder="e.g. BL2, A1 incisal / A2 body…" autocomplete="off">
-    <div style="margin-top:12px">
-      <div><label class="f">Impression</label><div class="seg" id="imp"><button data-v="Scan" class="on">Scan</button><button data-v="Physical">Physical</button></div></div>
+  </div>
+
+  <!-- Scan delivery -->
+  <div class="sec">
+    <div class="sh"><div class="n">·</div><h2>Scan</h2></div>
+    <label class="f">How are you sending the scan? <span class="req">*</span></label>
+    <div class="chips" id="via"></div>
+    <div id="viaPlat" hidden style="margin-top:12px">
+      <label class="f">Which platform? <span class="req">*</span></label>
+      <div class="chips" id="plat"></div>
+      <label class="f" style="margin-top:12px">Case / order number on the platform (optional)</label>
+      <input class="in" id="platRef" placeholder="e.g. 1234567" autocomplete="off">
     </div>
+    <div id="viaWT" hidden style="margin-top:12px">
+      <label class="f">WeTransfer link (optional)</label>
+      <input class="in" id="wtLink" placeholder="Paste the link if you have it" autocomplete="off" inputmode="url">
+    </div>
+    <div id="viaMail" hidden style="margin-top:12px">
+      <label class="f">Sent from which email? (optional)</label>
+      <input class="in" id="mailFrom" placeholder="e.g. clinic@email.com" autocomplete="off" inputmode="email">
+    </div>
+    <div id="viaPhys" hidden class="sel" style="margin-top:10px">The lab will mark the impression as received when it arrives.</div>
   </div>
 
   <!-- Design -->

@@ -87,7 +87,10 @@ const imgTiles=(arr,lab)=>(arr||[]).map(x=>tile(x,lab)).join("");
 const mediaTiles=m=>(m||[]).map(x=>tile(x,x.k==="video"?"":"Photo")).join("");
 const stepper=c=>{const L=["Received","Design","Approval","Production","Final QC","Ship"],m={received:0,design:1,changes:1,awaiting:2,approved:3,production:3,final_qc:4,ready_ship:5,shipped:5};const k=m[c.status]+(c.status==="shipped"?1:0);
   return `<div class="steps">${L.map((x,i)=>`<i class="${i<k||(i===k&&c.status!=="received")?"on":""}"></i>`).join("")}</div><div class="stepl">${L.map((x,i)=>`<span class="${i<=k?"on":""}">${x}</span>`).join("")}</div>`};
-const detailsHTML=c=>`<div class="kv"><div><span>Shade</span><b>${esc(c.shade)}</b></div><div><span>Impression</span><b>${c.imp}${c.imp==="Physical"?(c.impReceived?" · received":" · not received"):""}</b></div>
+const scanTxt=c=>{const s=c.scan||{};if(c.imp==="Physical"||s.via==="physical")return "Physical impression"+(c.impReceived?" · received":" · not received yet");
+  return ({email:"Email",platform:s.platform||"Scan platform",wetransfer:"WeTransfer"})[s.via]||"Scan"};
+const scanRef=c=>{const s=c.scan||{};if(!s.ref)return "";return s.via==="wetransfer"&&/^https?:\/\//i.test(s.ref)?`<a href="${esc(s.ref)}" target="_blank" rel="noopener" style="color:var(--gold)">Open link ↗</a>`:esc(s.ref)};
+const detailsHTML=c=>`<div class="kv"><div><span>Shade</span><b>${esc(c.shade)}</b></div><div><span>Scan sent by</span><b>${scanTxt(c)}</b>${scanRef(c)?`<span style="margin-top:3px;word-break:break-all">${scanRef(c)}</span>`:""}</div>
   <div><span>Case type</span><b>${c.ctype==="Redo"?"Redo / Remake":"New case"}</b></div><div><span>Mock-up</span><b>${c.mock==="Required"?"Required":"Without"}</b></div>
   <div><span>Sent</span><b>${fmt(c.sent)}</b></div><div><span>Priority</span><b>${c.urgent?"Urgent":"Normal"}</b></div></div>
   ${c.redo?`<div class="lbl">Redo reason</div><div class="note redo-n">${esc(c.redo)}</div>`:""}
@@ -123,6 +126,6 @@ function loading(on,msg){let l=$("daLoad");if(on&&!l){l=document.createElement("
 window.DA={get DB(){return DB},get CLINICS(){return DB.clinics},get DESIGNERS(){return DB.designers},get STATIONS(){return DB.stations},
   boot,call,update,upload,addCase,session,techOp,clinicAdd,designerAdd,get,setCase,onChange:f=>subs.push(f),changed,startPolling,staffGate,loading,hydrate,
   TREAT,TK,ST,FLOW,day,today0,$,esc,fmt,fmtT,fmtDT,ago,dur,daysTo,ini,groups,units,chartHTML,txSumHTML,txLine,txShort,tags,stChip,dueTxt,imgTiles,mediaTiles,stepper,detailsHTML,doctorMediaHTML,timelineHTML,toast,theme,compress,pickFiles,greet,
-  clinicByCode:t=>DB.clinics.find(x=>x.t===t),nextNo:()=>DB.nextNo||""};
+  scanTxt,clinicByCode:t=>DB.clinics.find(x=>x.t===t),nextNo:()=>DB.nextNo||""};
 try{if(localStorage.getItem("theme")==="light")document.documentElement.dataset.theme="light"}catch(e){}
 })();

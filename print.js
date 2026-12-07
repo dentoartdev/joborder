@@ -55,7 +55,7 @@ function cardHTML(c,qr,url,logo){
       ${frow("Doctor",esc(c.dr))}${frow("Clinic",esc(c.clinic))}${frow("Patient",esc(c.p))}
       ${frow("Age / Gender",`${esc(c.age??"—")} · ${c.gender==="F"?"Female":c.gender==="M"?"Male":"—"}`)}
       ${frow("Shade",esc(String(c.shade||"").toUpperCase()))}${frow("Units",String(Object.keys(c.assign).length))}
-      ${frow("Mock-up",c.mock==="Required"?"Required":"Without")}${frow("Impression",c.imp)}
+      ${frow("Mock-up",c.mock==="Required"?"Required":"Without")}${frow("Scan",esc(DA.scanTxt(c)+(c.scan&&c.scan.ref&&c.scan.via!=="wetransfer"?" · "+c.scan.ref:"")))}
     </div>
     <div style="width:63%;border-inline-start:1px solid #E2E2E2;padding-inline-start:16px;">${chartMono(c.assign)}</div>
   </div>
