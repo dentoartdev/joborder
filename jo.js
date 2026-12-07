@@ -189,6 +189,7 @@ function openCase(no){
   $("sheet").classList.add("on");
 }
 function closeCase(){$("sheet").classList.remove("on");OPEN=null}
+window.openCase=openCase;window.closeCase=closeCase;  // used by the sheet backdrop (onclick in index.html)
 if(ME){
   $("tabs").hidden=false;
   $("cf").innerHTML=["All","Active","Shipped"].map(x=>`<div class="chip ${x===CF?"on":""}" data-v="${x}">${x}</div>`).join("");
