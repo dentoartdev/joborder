@@ -86,6 +86,9 @@ function drawVia(){
   $("viaPlat").hidden=S.via!=="platform";$("viaWT").hidden=S.via!=="wetransfer";$("viaMail").hidden=S.via!=="email";$("viaPhys").hidden=S.via!=="physical";
 }
 drawVia();
+$("copyMail").onclick=()=>{const m="digital.dentoart@gmail.com";(navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>{$("copyMail").textContent="Copied ✓";setTimeout(()=>$("copyMail").textContent="Copy email",1800)}).catch(()=>prompt("Copy this email",m))};
+// the email subject carries the patient + doctor so the lab can match it to the case
+$("mailTo").onclick=()=>{const p=$("pname").value.trim(),d=S.doc||"";$("mailTo").href="mailto:digital.dentoart@gmail.com?subject="+encodeURIComponent("Scan — "+[p,d,S.clinic&&S.clinic.n].filter(Boolean).join(" · "))};
 const CATS=["Smile","Retracted","Shade tab","X-ray","Other"];
 $("drop").onclick=()=>$("file").click();
 $("file").onchange=e=>{[...e.target.files].forEach(f=>DA.compress(f,src=>{if(src){S.photos.push({src,cat:CATS[Math.min(S.photos.length,4)]});drawPh();upd()}}));e.target.value=""};
